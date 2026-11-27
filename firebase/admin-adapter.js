@@ -166,6 +166,15 @@ const FN = {
     await updateDoc(doc(db, 'config', 'public'), new FieldPath('services', String(id)), deleteField());
     return true;
   },
+  async adminSeedNew(json) {
+    need(json && json.services && Object.keys(json.services).length, 'ملف الخدمات فارغ.');
+    const cur = await getDoc(doc(db, 'config', 'public'));
+    const have = (cur.exists() && (cur.data() || {}).services) || {};
+    const add = {}; Object.keys(json.services).forEach((id) => { if (!have[id]) add[id] = json.services[id]; });
+    const n = Object.keys(add).length;
+    if (n) await setDoc(doc(db, 'config', 'public'), { services: add }, { merge: true });
+    return n;
+  },
   async adminSeed(json) {
     need(json && json.services && Object.keys(json.services).length, 'ملف التهيئة فارغ.');
     const cur = await getDoc(doc(db, 'config', 'public'));

@@ -456,7 +456,9 @@ function servicesCard(){
     l.appendChild(el('div','rt',(s.from?'ابتداءً من ':'')+s.price+(s.priceHi?'–'+s.priceHi:'')+(s.cur==='$'?' $':' ل.س')+(s.offer?' · العرض '+s.offer+(s.offerHi?'–'+s.offerHi:''):'')));r.appendChild(l);
     r.appendChild(el('span','rh '+(s.available===false?'hot':'good'),s.available===false?'مخفية':'ظاهرة'));r.appendChild(el('span','chev','‹'));
     r.onclick=function(){serviceSheet(s)};d.appendChild(r)});
-  var add=el('button','btn ghost full','إضافة خدمة');add.type='button';add.onclick=function(){serviceSheet({available:true,category:(A.svcs[0]&&A.svcs[0].category)||''})};d.appendChild(add);
+  var nb=el('button','btn ghost full','استيراد الخدمات الجديدة فقط من الملف');nb.type='button';nb.style.marginTop='8px';nb.onclick=function(){nb.disabled=true;
+    fetch('seed-config.json').then(function(r){return r.json()}).then(function(j){return call('adminSeedNew',A.token,j)}).then(function(n){alert(n?('أُضيفت '+n+' خدمة جديدة'):'لا توجد خدمات جديدة');A.svcs=null;draw()}).catch(function(e){alert(e.message);nb.disabled=false})};
+  var add=el('button','btn ghost full','إضافة خدمة');add.type='button';add.onclick=function(){serviceSheet({available:true,category:(A.svcs[0]&&A.svcs[0].category)||''})};d.appendChild(add);d.appendChild(nb);
   return d}
 function serviceSheet(s){
   sheet(function(sh,close){
