@@ -33,7 +33,7 @@ function fsSetup(){
       .filter(function(s){return s.available}).sort(function(a,b){return a.order-b.order});
     var today=dmDate(now),qr=fsQr(p.qr);
     return {today:today,lastDate:dmDate(now+(h.daysAhead||400)*86400000),open:h.open||'09:30',close:h.close||'19:30',step:h.step||30,services:list,now:now,
-      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
+      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
 /* نصوص السعر والعربون: نفس قاعدة الخادم القديم */
 function fsCur(s){return s.cur==='$'?'$':''}
 function fsPrice(s,on){var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi;return (s.from?'ابتداءً من ':'')+(hi&&hi>lo?lo+'–'+hi:String(lo))+fsCur(s)}

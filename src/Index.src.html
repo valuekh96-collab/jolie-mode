@@ -288,6 +288,36 @@ body.wiz .bar{padding-top:8px}
 .selrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;margin-top:8px;background:#fff}
 .selrow b{font-size:15px}.selrow button{flex:none;font:inherit;border:0;background:#f3e6d2;color:var(--brown);border-radius:10px;padding:6px 12px;cursor:pointer}
 .cats{scroll-margin-top:96px}
+/* ===== تحسينات: الهاتف، الدفع، الوصل، بطاقة الحجز، واتساب ===== */
+.hint.ok{color:#2f6a3a;font-weight:700}
+.walbox{margin:12px 0 0}
+.walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
+.walrow span{color:var(--muted);font-size:13px}.walrow b{display:block;font:700 15.5px Cairo,sans-serif;direction:ltr;text-align:right}
+.walrow button{flex:none;font:inherit;font-size:13px;color:var(--brown);background:#f3e6d2;border:0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.appnote{margin:10px 0 0;padding:10px 12px;background:#f3f7ec;border:1.5px solid #cbdab6;border-radius:12px;font-size:13.5px;color:#3f5a35;line-height:1.7}
+.qrbtn button{font:inherit;font-size:13.5px;color:var(--brown);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 16px;cursor:pointer}
+.rprev2{margin-top:10px;padding:12px;border:1.5px solid #cbdab6;border-radius:14px;background:#f3f7ec;text-align:center}
+.rprev2 .rok{font:700 15px Cairo,sans-serif;color:#2f6a3a;margin-bottom:8px}
+.rprev2 .rimg2{display:block;max-width:100%;max-height:200px;margin:0 auto;border-radius:10px;border:1px solid #cfd9c0;cursor:zoom-in}
+.rprev2 .pdf{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid #cfd9c0;font-weight:700}
+.rprev2 .rmeta{margin-top:6px;font-size:12.5px;color:var(--muted);direction:ltr}
+.rprev2 .racts{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.rprev2 .racts button{font:inherit;font-size:14px;border-radius:10px;padding:8px 16px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--brown)}
+.rprev2 .racts .no{color:var(--err);border-color:#e8c5bd}
+.wa-fab{position:fixed;inset-inline-start:12px;bottom:150px;z-index:8;display:flex;align-items:center;gap:6px;background:#25a15a;color:#fff;border:0;border-radius:999px;padding:10px 14px 10px 12px;font:700 14px Cairo,sans-serif;box-shadow:0 10px 22px rgba(20,100,55,.4);cursor:pointer}
+.wa-fab svg{width:22px;height:22px;fill:#fff}
+body.fin .wa-fab,body.cat .wa-fab{bottom:20px}
+.wabtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;background:linear-gradient(180deg,#34b36a,#25a15a);color:#fff!important;text-decoration:none;font:700 16px Cairo,sans-serif;direction:ltr}
+.wabtn svg{width:22px;height:22px;fill:#fff}
+.dact{margin-top:16px}
+.dact .btn{width:100%;font:700 16px Cairo,sans-serif;color:#fff;background:linear-gradient(180deg,var(--bronze),var(--bronze-d));border:0;border-radius:14px;padding:14px;cursor:pointer}
+.lastcard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1.5px solid #cbdab6;border-radius:14px;background:#f3f7ec;font-size:14px}
+.lastcard button{flex:none;font:inherit;font-size:13.5px;border:0;border-radius:10px;padding:7px 12px;background:#2f6a3a;color:#fff;cursor:pointer}
+.flash{position:fixed;inset-inline:16px;bottom:170px;z-index:50;max-width:380px;margin:0 auto;text-align:center;background:#2f6a3a;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.cardimg{display:block;max-width:100%;border-radius:14px;margin:10px auto;box-shadow:0 10px 26px rgba(59,42,34,.3)}
+.sheet2 .btn,.dact .btn,.cardbtn{display:block;width:100%;font:700 16px Cairo,Tajawal,sans-serif;color:#fff;background:linear-gradient(180deg,var(--bronze),var(--bronze-d));border:0;border-radius:14px;padding:13px 14px;cursor:pointer;box-shadow:0 6px 14px rgba(138,98,57,.28)}
+.sheet2 .btn.ghost{background:#fff;color:var(--brown);border:1.5px solid var(--line);box-shadow:none}
+.sheet2 .wabtn{border:0;cursor:pointer}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -319,9 +349,9 @@ body.cat #s1 h2 .n{display:none}
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
       <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"></div>
-      <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">اكتبي رقماً من 10 أرقام يبدأ بـ 09.</p>
-      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div></div>
+      <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
+      <p class="hint err" id="pherr" style="display:none">اكتبي رقماً من 10 أرقام يبدأ بـ 09 (يمكنكِ الكتابة بالأرقام العربية أو الإنجليزية).</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
+      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
     </section>
@@ -338,7 +368,9 @@ body.cat #s1 h2 .n{display:none}
         <div id="shamPay" style="display:none">
         <p class="ptitle">ادفعي <em id="amt"></em> عبر شام كاش</p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
-          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><a id="qrdl" href="#" download="jolie-mode-shamcash.png" target="_blank" rel="noopener">تحميل</a></div></div>
+          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">حفظ الرمز في الهاتف</button></div></div>
+        <div id="walbox" class="walbox"></div>
+        <p class="appnote">بعد التحويل من تطبيق شام كاش ارجعي إلى هذه الصفحة وارفعي صورة الوصل. بياناتكِ محفوظة تلقائياً، ولن تضيع إن غادرتِ الصفحة لتفتحي التطبيق.</p>
         <label style="margin-top:16px">ارفعي صورة وصل الدفع <span>(مطلوبة)</span></label>
         <label class="drop" for="rcpt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 22V8M10 14l6-6 6 6"/><path d="M6 24v2.5h20V24"/></svg><span>اختاري صورة الوصل أو ملف PDF</span><small>صورة واضحة لإشعار التحويل · JPG أو PNG أو PDF حتى 4MB</small></label>
         <input type="file" id="rcpt" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none">
@@ -353,6 +385,7 @@ body.cat #s1 h2 .n{display:none}
 
   <section id="done" aria-live="polite">
     <div class="tick">✓</div><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
+    <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
     <div class="rows">
       <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
       <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div id="r-ap2row" style="display:none"><span>موعد الخدمة الثانية</span><b id="r-ap2"></b></div><div><span id="r-dpl">دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
@@ -361,6 +394,7 @@ body.cat #s1 h2 .n{display:none}
 </div>
 
 <div class="lb" id="lb" style="display:none"><button type="button" id="lbx" aria-label="إغلاق">×</button><img id="lbimg" alt="رمز شام كاش"></div>
+<button type="button" class="wa-fab" id="wa-fab" aria-label="تواصلي معنا عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.4.7 4.7 1.9 6.6L3.2 29l7.1-1.9a12.6 12.6 0 0 0 5.7 1.4C23 28.5 28.6 22.9 28.6 16S23 3 16 3zm0 23.2c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.2 1.1 1.1-4.1-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.6 9.8 10.2 5.2 16 5.2s10.4 4.6 10.4 10.4S21.800 26.200 16 26.200zm5.700-7.800c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-.9 1.200-.2.200-.3.200-.6.100-.3-.2-1.300-.5-2.500-1.500-.9-.8-1.500-1.800-1.700-2.100-.2-.3 0-.5.100-.6l.5-.5c.1-.2.200-.3.300-.5.100-.2 0-.4 0-.5-.1-.2-.7-1.700-1-2.300-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.2.200 2.100 3.300 5.200 4.500 2.900 1.200 2.900.8 3.500.8.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.3-.6-.4z"/></svg>واتساب</button>
 <div class="bar" id="bar"><div class="in"><div class="steps" id="steps"></div><div class="brow"><p class="sum" id="sum"></p><button type="button" class="back" id="wz-back" style="display:none">رجوع</button><button type="button" class="go" id="wz-next" disabled>متابعة</button><button class="go" id="go" disabled style="display:none">إرسال طلب الحجز</button></div></div></div>
 
 <script>window.JM_API='__API__';window.JM_FS=__FS__;</script>
@@ -405,7 +439,7 @@ function fsSetup(){
       .filter(function(s){return s.available}).sort(function(a,b){return a.order-b.order});
     var today=dmDate(now),qr=fsQr(p.qr);
     return {today:today,lastDate:dmDate(now+(h.daysAhead||400)*86400000),open:h.open||'09:30',close:h.close||'19:30',step:h.step||30,services:list,now:now,
-      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
+      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
 /* نصوص السعر والعربون: نفس قاعدة الخادم القديم */
 function fsCur(s){return s.cur==='$'?'$':''}
 function fsPrice(s,on){var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi;return (s.from?'ابتداءً من ':'')+(hi&&hi>lo?lo+'–'+hi:String(lo))+fsCur(s)}
@@ -533,6 +567,78 @@ function tip(key,text,force){
   p.appendChild(o);t.appendChild(p);t.appendChild(x);t.style.display='flex';t.style.animation='none';void t.offsetWidth;t.style.animation='';
   clearTimeout(tipT);tipT=setTimeout(function(){t.style.display='none'},9000)}
 var STEPN=['الخدمة','الموعد','بياناتكِ','الدفع'];
+var hiddenAt=0;
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(WIZ&&hiddenAt&&Date.now()-hiddenAt>4000&&S.step===4&&S.pay==='sham'&&!S.receipt&&!S.doneFlag)tip('back','أهلاً بعودتكِ 🤍 ارفعي صورة وصل التحويل لنُكمل حجزكِ.',true)});
+var WA_NUMS=[['963966111899','0966 111 899'],['963961110608','0961 110 608']];
+function waLink(num,msg){return 'https://wa.me/'+num+'?text='+encodeURIComponent(msg||'مرحباً جولي مود 🤍 أرغب بالاستفسار عن الحجز.')}
+function flash(m){var old=document.querySelector('.flash');if(old)old.remove();var f=el('div','flash',m);document.body.appendChild(f);setTimeout(function(){if(f.parentNode)f.remove()},2600)}
+function copyText(t,what){
+  function ok(){flash('تم نسخ '+what+' ✓')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fallback()})}else fallback();
+  function fallback(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){flash('تعذّر النسخ، انسخيه يدوياً: '+t)}a.remove()}}
+function latinDigits(v){return String(v==null?'':v).replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)})}
+function cleanPhone(v){v=latinDigits(v).replace(/[^\d+]/g,'');return v.charAt(0)==='+'?'+'+v.slice(1).replace(/\+/g,''):v.replace(/\+/g,'')}
+function sheet2(build){var sh=el('div','shade2'),s=el('div','sheet2');sh.appendChild(s);sh.onclick=function(e){if(e.target===sh)sh.remove()};build(s,function(){sh.remove()});document.body.appendChild(sh)}
+function waSheet(msg){
+  sheet2(function(s,close){
+    s.appendChild(el('h3','','تواصلي مع جولي مود عبر واتساب'));s.appendChild(el('div','hint','اختاري أحد أرقام الصالون، وستفتح المحادثة مباشرة.'));
+    WA_NUMS.forEach(function(n){var a=el('a','wabtn');a.href=waLink(n[0],msg);a.target='_blank';a.rel='noopener';a.innerHTML='<svg viewBox="0 0 32 32"><use/></svg>';a.innerHTML='';a.appendChild(document.createTextNode('واتساب · '+n[1]));s.appendChild(a)});
+    s.appendChild(el('div','hint','للاتصال الهاتفي: 011 215 2887'));
+    var c=el('button','btn full','إغلاق');c.type='button';c.style.marginTop='12px';c.onclick=close;s.appendChild(c)})}
+/* ----- حفظ رمز QR في الهاتف ----- */
+function saveQr(){
+  var url=S.setup&&S.setup.pay&&S.setup.pay.qr;if(!url)return;
+  fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+    var ext=(b.type.split('/')[1]||'png').replace('jpeg','jpg'),file=null;try{file=new File([b],'jolie-mode-shamcash.'+ext,{type:b.type||'image/png'})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file],title:'رمز شام كاش'}).catch(function(){})}
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jolie-mode-shamcash.'+ext;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);flash('تم حفظ الرمز ✓')
+  }).catch(function(){window.open(url,'_blank');flash('اضغطي مطولاً على الصورة ثم «حفظ الصورة»')})}
+/* ----- بيانات المحفظة القابلة للنسخ ----- */
+function renderWallet(){
+  var box=$('walbox');if(!box)return;var pc=(S.setup&&S.setup.pay)||{};box.innerHTML='';if(S.pay!=='sham'||!S.service)return;
+  var rows=[];if(pc.shamAccount)rows.push(['رقم الحساب',pc.shamAccount,pc.shamAccount,'رقم الحساب']);if(pc.shamName)rows.push(['اسم صاحب الحساب',pc.shamName,pc.shamName,'الاسم']);
+  var lab=payChosenLabel(),num=String(lab).replace(/[^\d.]/g,'');if(num&&payChosen())rows.push(['المبلغ المطلوب تحويله',lab,num,'المبلغ',1]);
+  rows.forEach(function(r){var d=el('div','walrow'),l=el('div');l.appendChild(el('span','',r[0]));var bb=el('b','',r[1]);if(r[4]){bb.style.direction='rtl'}l.appendChild(bb);d.appendChild(l);var b=el('button','','نسخ');b.type='button';b.onclick=function(){copyText(r[2],r[3])};d.appendChild(b);box.appendChild(d)})}
+/* ----- بطاقة الحجز كصورة ----- */
+function wrapText(ctx,text,maxW){var words=String(text).split(' '),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
+function cardCanvas(last){
+  return (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 40px Cairo'),document.fonts.load('400 30px Tajawal')]).catch(function(){}):Promise.resolve()).then(function(){
+    var r=last.rec,W=1080,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+    var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fffaf1');bg.addColorStop(1,'#f2e8d8');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.strokeStyle='#a87b4f';g.lineWidth=6;g.strokeRect(34,34,W-68,H-68);g.strokeStyle='#e0c9a0';g.lineWidth=2;g.strokeRect(50,50,W-100,H-100);
+    var lg=document.querySelector('.hero .logo');if(lg&&lg.complete&&lg.naturalWidth){g.save();g.beginPath();g.arc(W/2,190,100,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.clip();g.drawImage(lg,W/2-100,90,200,200);g.restore();g.beginPath();g.arc(W/2,190,100,0,Math.PI*2);g.strokeStyle='#a87b4f';g.lineWidth=5;g.stroke()}
+    g.direction='rtl';g.textAlign='center';g.fillStyle='#3b2a22';g.font='700 66px Cairo,Tajawal,sans-serif';g.fillText('بطاقة حجز',W/2,380);
+    g.font='400 34px Tajawal,Cairo,sans-serif';g.fillStyle='#7d6a5d';g.fillText('صالون جولي مود · دمشق',W/2,432);
+    var y=500,R=W-110,L=110;
+    function row(label,val,big){g.textAlign='right';g.font='400 30px Tajawal,Cairo,sans-serif';g.fillStyle='#8a6239';g.fillText(label,R,y);y+=46;g.font=(big?'700 44px':'700 38px')+' Cairo,Tajawal,sans-serif';g.fillStyle='#3b2a22';
+      wrapText(g,val,R-L).forEach(function(ln){g.fillText(ln,R,y);y+=big?58:52});y+=14;g.strokeStyle='#eadfca';g.lineWidth=2;g.beginPath();g.moveTo(L,y-8);g.lineTo(R,y-8);g.stroke();y+=22}
+    row('الاسم',last.name||'');row('الخدمة',r.service||'');
+    if(r.date2){row('الموعد الأول',longDate(r.date)+' · '+t12(r.time));row('الموعد الثاني',longDate(r.date2)+' · '+t12(r.time2))}else row('الموعد',longDate(r.date)+' · '+t12(r.time));
+    row(r.payAmount?'المبلغ المحوَّل':'دفعة التثبيت',withCur(r.payAmount||r.deposit||r.price));
+    row('الحالة',(r.status||'')+(last.pay==='cash'?' · الدفع بالحضور':''));
+    g.textAlign='center';g.direction='ltr';g.font='400 30px Tajawal,Cairo,sans-serif';g.fillStyle='#8a6239';g.fillText('BOOKING NO.',W/2,y+10);
+    g.font='700 78px Cairo,sans-serif';g.fillStyle='#3b2a22';g.fillText(r.id||'',W/2,y+100);
+    g.direction='rtl';g.font='400 30px Tajawal,Cairo,sans-serif';g.fillStyle='#7d6a5d';g.fillText('لتعديل الموعد أو إلغائه تواصلي معنا',W/2,H-142);g.direction='ltr';g.font='700 34px Cairo,sans-serif';g.fillStyle='#8a6239';g.fillText('011 215 2887  ·  0966 111 899  ·  0961 110 608',W/2,H-92);
+    return c})}
+function saveCardImage(last){
+  return cardCanvas(last).then(function(c){return new Promise(function(res){c.toBlob(function(b){
+    var file=null;try{file=new File([b],'jolie-mode-booking-'+(last.rec.id||'card')+'.png',{type:'image/png'})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'بطاقة حجز جولي مود'}).catch(function(){});return res()}
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jolie-mode-booking-'+(last.rec.id||'card')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);flash('تم حفظ البطاقة ✓');res()},'image/png')})})}
+function showLastCard(last){
+  sheet2(function(s,close){
+    s.appendChild(el('h3','','بطاقة حجزكِ'));var img=el('img','cardimg');img.alt='بطاقة الحجز';s.appendChild(img);
+    cardCanvas(last).then(function(c){img.src=c.toDataURL('image/png')});
+    var sv=el('button','btn full','حفظ البطاقة كصورة');sv.type='button';sv.style.marginTop='10px';sv.onclick=function(){saveCardImage(last)};s.appendChild(sv);
+    var w=el('button','wabtn','تواصلي معنا عبر واتساب');w.type='button';w.style.border='0';w.onclick=function(){close();waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(last.rec.id||''))};s.appendChild(w);
+    var x=el('button','btn ghost full','إغلاق');x.type='button';x.style.marginTop='8px';x.onclick=close;s.appendChild(x)})}
+function lastBooking(){try{var l=JSON.parse(localStorage.getItem('jm_last')||'null');return l&&l.rec&&Date.now()-l.at<45*86400000?l:null}catch(e){return null}}
+function renderLastBanner(){
+  var old=document.getElementById('lastcard');if(old)old.remove();var l=lastBooking();if(!l||S.doneFlag||!WIZ)return;
+  var d=el('div','lastcard');d.id='lastcard';d.appendChild(el('span','','لديكِ بطاقة حجز محفوظة: '+(l.rec.id||'')+' · '+longDate(l.rec.date)));var b=el('button','','عرض البطاقة');b.type='button';b.onclick=function(){showLastCard(l)};d.appendChild(b);
+  var s1=$('s1'),h2=s1.querySelector('h2');s1.insertBefore(d,h2.nextSibling)}
 function nameOk(){return $('name').value.trim().length>=2}
 function syncSlot(){S.slots[S.cur]={date:S.date,time:S.time}}
 function slotOk(x){return !!(x&&x.date&&x.time)}
@@ -756,7 +862,7 @@ function update(){
     else if(n===3)sm.textContent=S.existing?txt:(!nameOk()?'اكتبي اسمكِ':!normPhone($('phone').value)?'اكتبي رقم واتساب صحيحاً':'بياناتكِ جاهزة ✓');
     else sm.textContent=txt;
     $('wz-next').style.display=n<4?'':'none';$('wz-next').disabled=!stepOk(n);$('wz-back').style.display=n>1?'':'none';$('go').style.display=n===4?'':'none';renderSteps()}
-  $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();
+  $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();renderWallet();
   var gate=$('shamPay'),open=payChosen();if(gate){var was=gate.style.display!=='none';gate.style.display=open?'':'none';
     if(open&&!was&&gate.dataset.seen!=='1'){gate.dataset.seen='1';setTimeout(function(){gate.scrollIntoView({behavior:'smooth',block:'start'})},120)}if(!open)gate.dataset.seen=''}
 }
@@ -779,12 +885,17 @@ function applyMode(){
 function setExisting(b){S.existing=b;applyMode()}
 var lseq=0,lt;
 function phoneChanged(){
+  var ph=$('phone'),c=cleanPhone(ph.value);if(c!==ph.value)ph.value=c;
+  var ok=!!normPhone(c);$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
+  if(!ok&&c.replace(/\D/g,'').length>=10)$('pherr').style.display='block';
   clearTimeout(lt);var p=normPhone($('phone').value);
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
 $('name').oninput=update;$('phone').oninput=phoneChanged;
-$('phone').onblur=function(){var v=$('phone').value.trim();$('pherr').style.display=v&&!normPhone(v)?'block':'none'};
+$('phone').onblur=function(){var v=cleanPhone(this.value),n=normPhone(v);if(n){this.value=n;$('pherr').style.display='none';$('phok').style.display='block'}else{$('phok').style.display='none';$('pherr').style.display=v?'block':'none'}update()};
+$('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();update()};
+$('txn').addEventListener('input',function(){var v=latinDigits(this.value).replace(/\s+/g,'');if(v!==this.value)this.value=v});
 /* ---------- الدفع ---------- */
 function selectPay(p){
   S.pay=p;$('pay-cash').setAttribute('aria-pressed',p==='cash');$('pay-sham').setAttribute('aria-pressed',p==='sham');
@@ -798,11 +909,12 @@ function renderPay(){
   $('cash-note').textContent=pc.cashNote||'';
   if(pc.sham){
     var qi=$('qrimg');qi.innerHTML='';var im=document.createElement('img');im.alt='رمز شام كاش';im.src=pc.qr;qi.appendChild(im);
-    $('qrname').textContent=pc.shamName||'';$('qrdl').href=pc.qr;
+    $('qrname').textContent=pc.shamName||'';
   }
 }
 $('pay-cash').onclick=function(){selectPay('cash')};
 $('pay-sham').onclick=function(){if(!(S.setup.pay&&S.setup.pay.sham))return;selectPay('sham')};
+$('qrsave').onclick=saveQr;
 $('qrzoom').onclick=function(){$('lbimg').src=S.setup.pay.qr;$('lb').style.display='grid'};
 $('lbx').onclick=$('lb').onclick=function(e){if(e.target===$('lb')||e.target===$('lbx'))$('lb').style.display='none'};
 $('txn').oninput=scheduleSave;
@@ -810,12 +922,15 @@ $('txn').oninput=scheduleSave;
 var MAXB=FS?300*1024:4*1024*1024;
 function rErr(m){var e=$('rerr');e.textContent=m;e.style.display=m?'block':'none'}
 function setReceipt(r){
-  S.receipt=r;var box=$('rprev');box.innerHTML='';
+  S.receipt=r;var box=$('rprev');box.innerHTML='';box.className='rprev2';var dz=document.querySelector('label.drop');
   if(r){
-    if(r.thumb){var i=document.createElement('img');i.src=r.thumb;i.alt='';box.appendChild(i)}else box.appendChild(el('div','pdf','PDF'));
-    box.appendChild(el('span','',r.name));var x=el('button','lnk','إزالة');x.type='button';x.onclick=function(){setReceipt(null);$('rcpt').value=''};box.appendChild(x);
+    box.appendChild(el('div','rok','✓ تم رفع الوصل بنجاح'));
+    if(r.thumb){var i=document.createElement('img');i.src=r.thumb;i.alt='معاينة الوصل';i.className='rimg2';i.onclick=function(){$('lbimg').src=r.thumb;$('lb').style.display='grid'};box.appendChild(i)}else box.appendChild(el('div','pdf','PDF'));
+    box.appendChild(el('div','rmeta',r.name+' · '+Math.round(r.data.length*0.75/1024)+' KB'));
+    var row=el('div','racts'),rp=el('button','','استبدال الوصل'),x=el('button','no','إزالة');rp.type='button';x.type='button';
+    rp.onclick=function(){$('rcpt').click()};x.onclick=function(){setReceipt(null);$('rcpt').value=''};row.appendChild(rp);row.appendChild(x);box.appendChild(row);
   }
-  box.style.display=r?'flex':'none';update();
+  box.style.display=r?'block':'none';if(dz)dz.style.display=r?'none':'';scheduleSave();update();
 }
 function readB64(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.onerror=rej;fr.readAsDataURL(file)})}
 function shrinkImage(file){return new Promise(function(res,rej){
@@ -831,10 +946,10 @@ $('rcpt').onchange=function(){
   if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){rErr('اختاري صورة JPG أو PNG أو ملف PDF.');this.value='';return}
   if(f.type==='application/pdf'){
     if(f.size>MAXB){rErr(FS?'ملف PDF كبير. ارفعي صورة الوصل أو لقطة شاشة.':'حجم الملف أكبر من 4MB.');this.value='';return}
-    readB64(f).then(function(b){setReceipt({name:f.name,mime:'application/pdf',data:b,thumb:''})}).catch(function(){rErr('تعذّرت قراءة الملف.')});return}
+    readB64(f).then(function(b){setReceipt({name:f.name,mime:'application/pdf',data:b,thumb:''});$('rcpt').value=''}).catch(function(){rErr('تعذّرت قراءة الملف.')});return}
   shrinkImage(f).then(function(r){
     if(r.data.length>(FS?440000:MAXB*1.34)){rErr('الصورة كبيرة جداً. التقطي لقطة شاشة للوصل وارفعيها.');return}
-    r.name=f.name;setReceipt(r)}).catch(function(){rErr('تعذّرت قراءة الصورة. جرّبي صورة أخرى.');});
+    r.name=f.name;setReceipt(r);$('rcpt').value=''}).catch(function(){rErr('تعذّرت قراءة الصورة. جرّبي صورة أخرى.');});
 };
 
 /* ---------- الحفظ التلقائي للمسودة على جهاز الزبونة ---------- */
@@ -844,7 +959,7 @@ function saveDraft(){
   try{
     if(S.existing||S.doneFlag||!S.service)return;
     localStorage.setItem(DK,JSON.stringify({sid:S.service.id,sids:MULTI?S.sel.map(function(x){return x.id}):null,sl:WIZ?(syncSlot(),S.slots):null,split:S.split,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,
-      pay:S.pay,txn:$('txn').value,key:S.key,ts:Date.now()}));
+      pay:S.pay,txn:$('txn').value,key:S.key,step:S.step,pc:S.payChoice,pcu:S.payCustom,rc:(S.receipt&&S.receipt.data&&S.receipt.data.length<450000)?{name:S.receipt.name,mime:S.receipt.mime,data:S.receipt.data}:null,ts:Date.now()}));
   }catch(e){}
 }
 function clearDraft(){try{localStorage.removeItem(DK)}catch(e){}}
@@ -864,14 +979,19 @@ function restoreDraft(){
   if(WIZ&&d.sl){S.slots=d.sl.map(function(x){return (x&&x.date>=S.setup.today&&x.date<=S.setup.lastDate)?x:{date:'',time:''}});S.split=!!d.split&&svc&&svc.combo;S.cur=0;S.date=S.slots[0].date;S.time=S.slots[0].time}
   if(d.key&&/^[A-Za-z0-9_-]{10,80}$/.test(d.key))S.key=d.key;
   $('name').value=d.name||'';$('phone').value=d.phone||'';$('note').value=d.note||'';$('txn').value=d.txn||'';
+  if(d.pc)S.payChoice=d.pc;if(d.pcu)S.payCustom=d.pcu;
   if(d.pay==='cash'||(d.pay==='sham'&&S.setup.pay&&S.setup.pay.sham))selectPay(d.pay);
+  if(d.rc&&d.rc.data&&d.pay==='sham'){setReceipt({name:d.rc.name||'receipt',mime:d.rc.mime,data:d.rc.data,thumb:/^image\//.test(d.rc.mime)?('data:'+d.rc.mime+';base64,'+d.rc.data):''})}
   $('restored').style.display='flex';
   if(normPhone($('phone').value))phoneChanged();
-  update();return true;
+  update();
+  if(WIZ&&d.step>1){setStep(Math.min(d.step,maxStep()))}
+  return true;
 }
 $('clrDraft').onclick=function(){clearDraft();location.reload()};
 ['name','phone','note'].forEach(function(i){$(i).addEventListener('input',scheduleSave)});
 
+$('wa-fab').onclick=function(){waSheet()};
 $('wz-next').onclick=goNext;$('wz-back').onclick=function(){setStep(S.step-1)};
 $('go').onclick=function(){
   if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
@@ -885,7 +1005,9 @@ $('go').onclick=function(){
     $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 0112152887 · 0966111899 · 0961110608';
     $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);var a2=$('r-ap2row');if(a2){a2.style.display=r.date2?'':'none';if(r.date2)$('r-ap2').textContent=longDate(r.date2)+' · '+t12(r.time2)}$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.payAmount||r.deposit||r.price);$('r-dpl').textContent=r.payAmount?'المبلغ المحوَّل':'دفعة التثبيت';
     $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
-    S.doneFlag=true;clearDraft();
+    S.doneFlag=true;clearDraft();document.body.classList.add('fin');
+    var lastB={rec:r,name:$('name').value.trim(),phone:$('phone').value,pay:S.pay,at:Date.now()};try{localStorage.setItem('jm_last',JSON.stringify(lastB))}catch(e){}
+    $('savecard').onclick=function(){saveCardImage(lastB)};$('done-wa').onclick=function(){waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(r.id||''))};
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
   }).catch(function(e){showErr(e.message);
     if(/مسبق|لم نجد|تم تثبيت/.test(e.message)){if(FS){setExisting({id:'',status:'بانتظار التأكيد',service:'',date:'',time:''});if(WIZ)setStep(3)}else{var p=normPhone($('phone').value);if(p)call('findMyBooking',p).then(setExisting).catch(function(){})}}
@@ -937,7 +1059,7 @@ function boot(s,t){
   if(t){var td=new Date(Date.now()+S.skew+3*3600000).toISOString().slice(0,10),span=dayDiff(s.today,s.lastDate);s.today=td;s.lastDate=shift(td,span)}
   S.cats=[];s.services.forEach(function(x){if(S.cats.indexOf(x.category)<0)S.cats.push(x.category)});S.cat=(WIZ&&S.bookOpen)?'':S.cats[0];
   initOffer();if($('offer').style.display!=='none'){tick();if(!S.tk)S.tk=setInterval(tick,1000)}
-  renderCats();renderServices();renderDates();renderPay();restoreDraft();update();booted=true;
+  renderCats();renderServices();renderDates();renderPay();restoreDraft();renderLastBanner();update();booted=true;
   if(WIZ&&S.bookOpen)setTimeout(function(){tip('start','أهلاً بكِ 🤍 اضغطي على أحد التصنيفات (الشعر، البشرة، الأظافر…) لتري خدماته، ويمكنكِ تصفّح كل التصنيفات.')},700)}
 function refresh(s){
   var keep=S.service&&S.service.id,keepSel=MULTI?S.sel.map(function(x){return x.id}):null;

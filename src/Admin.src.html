@@ -499,10 +499,11 @@ function payCard(){
   var q=field('رابط صورة QR لشام كاش','url',s.qr,{ltr:true,ph:'https://drive.google.com/file/d/…',hint:'رابط Drive بصلاحية «أي شخص لديه الرابط»، أو اتركيه فارغاً لإخفاء شام كاش.'});d.appendChild(q.w);
   var pv=el('img','qrp');pv.alt='';function pvSet(u){if(u){pv.src=u;pv.style.display=''}else pv.style.display='none'}pvSet(s.qrPreview);q.w.appendChild(pv);
   var nm=field('اسم صاحب حساب شام كاش (اختياري)','text',s.shamName);d.appendChild(nm.w);
+  var ac=field('رقم حساب شام كاش (اختياري، يظهر للزبونة مع زر نسخ)','text',s.shamAccount||'',{ltr:true,hint:'رقم المحفظة أو معرّف الحساب إن كان تطبيق شام كاش يقبل التحويل به'});d.appendChild(ac.w);
   var pc=field('نسبة العربون من سعر الخدمة بعد العرض (%)','number',s.depPct,{hint:'30 = ثلاثون بالمئة. اكتبي 100 ليكون كامل المبلغ. تغيير خدمة بعينها من عمود «دفعة التثبيت» في جدول الخدمات.'});pc.i.min=1;pc.i.max=100;pc.i.inputMode='numeric';d.appendChild(pc.w);
   var cn=field('ملاحظة الدفع بالحضور (تظهر للزبونة)','area',s.cashNote);cn.i.style.minHeight='76px';d.appendChild(cn.w);
   var dl=field('مهلة التثبيت بالحضور (تُكتب في رسالة التذكير)','text',s.deadline,{hint:'مثال: خلال يومي 8 و 9 كانون الأول'});d.appendChild(dl.w);
-  d.appendChild(saveBtn('حفظ إعدادات الدفع',function(b){doSave(b,{qr:q.i.value,shamName:nm.i.value,depPct:pc.i.value,cashNote:cn.i.value,deadline:dl.i.value},'',function(r){pvSet(r.qrPreview)})}));
+  d.appendChild(saveBtn('حفظ إعدادات الدفع',function(b){doSave(b,{qr:q.i.value,shamName:nm.i.value,shamAccount:ac.i.value,depPct:pc.i.value,cashNote:cn.i.value,deadline:dl.i.value},'',function(r){pvSet(r.qrPreview)})}));
   return d}
 var VARS=['{الاسم}','{الخدمة}','{التاريخ}','{الوقت}','{الرقم}'];
 function msgBox(label,val,extraVar,sample){

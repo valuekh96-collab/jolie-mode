@@ -65,7 +65,7 @@ function settings() {
   const u = String(p.qr || '').trim();
   const m = u.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/);
   const prev = m ? 'https://lh3.googleusercontent.com/d/' + m[1] : (/^https:\/\//.test(u) ? u : '');
-  return { qr: u, shamName: p.shamName || '', cashNote: p.cashNote || '', depPct: p.depPct == null ? 30 : p.depPct,
+  return { qr: u, shamName: p.shamName || '', shamAccount: p.shamAccount || '', cashNote: p.cashNote || '', depPct: p.depPct == null ? 30 : p.depPct,
     waMsg: v.waMsg || DEF_WA, remindMsg: v.remindMsg || DEF_REMIND, deadline: v.deadline || 'خلال يومي 8 و 9 كانون الأول',
     qrOk: !!prev, qrPreview: prev, sheetUrl: '' };
 }
@@ -173,6 +173,7 @@ const FN = {
     const pay = {};
     if (s.qr != null) { const v = txt('qr', 500); need(v === '' || /^https:\/\//.test(v), 'رابط صورة QR غير صالح. استخدمي رابط Drive أو رابطاً يبدأ بـ https.'); pay.qr = v; }
     if (s.shamName != null) pay.shamName = txt('shamName', 80);
+    if (s.shamAccount != null) pay.shamAccount = txt('shamAccount', 80);
     if (s.cashNote != null) { const v = txt('cashNote', 400); if (v) { need(v.length >= 5, 'ملاحظة الدفع بالحضور قصيرة جداً.'); pay.cashNote = v; } }
     if (s.depPct != null && String(s.depPct).trim() !== '') { const n = Number(String(s.depPct).replace('%', '')); need(!isNaN(n) && n >= 1 && n <= 100, 'نسبة دفعة التثبيت بين 1 و100.'); pay.depPct = Math.round(n * 100) / 100; }
     const priv = {};
