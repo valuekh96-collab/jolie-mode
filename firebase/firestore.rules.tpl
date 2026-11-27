@@ -1,6 +1,7 @@
 rules_version = '2';
 
 // قواعد أمان جولي مود. الزبونة تُنشئ حجزاً فقط (لا تقرأ ولا تعدّل ولا تحذف). المديرة وحدها تقرأ وتدير.
+// كل حجز مستند مستقل برقمه (JM-XXXXXX) ولا يُكتب فوقه أبداً، فيبقى السجل كاملاً. مستند active/{هاتف} قفل «حجز واحد لكل رقم»: يُحذف عند الإلغاء.
 // __ADMIN_EMAILS__ يُستبدل بقائمة بريد المديرات عند النشر (node build-rules.mjs a@x.com,b@y.com).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -22,15 +23,17 @@ service cloud.firestore {
               'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2', 'payChoice', 'payAmount'];
     }
 
-    // الحجز المقبول من الزبونة (يُكتب كاملاً: إنشاء، أو إعادة حجز فوق حجز ملغي)
+    // الحجز المقبول من الزبونة: إنشاء فقط، ويلزمه قفل الهاتف في العملية نفسها
     function validBooking(id) {
       let d = request.resource.data;
       let c = cfg();
       return d.keys().hasOnly(bookingFields())
         && d.keys().hasAll(bookingFields())
-        && id.matches('^09[0-9]{8}$')
-        && d.phone == id
-        && d.code is string && d.code.matches('^JM-[A-Z0-9]{6}$')
+        && id.matches('^JM-[A-Z0-9]{6}$')
+        && d.code == id
+        && d.phone is string && d.phone.matches('^09[0-9]{8}$')
+        && existsAfter(/databases/$(database)/documents/active/$(d.phone))
+        && getAfter(/databases/$(database)/documents/active/$(d.phone)).data.code == d.code
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
         && d.note is string && d.note.size() <= 400
         && d.serviceId is string && c.services.keys().hasAny([d.serviceId])
@@ -71,7 +74,7 @@ service cloud.firestore {
     function validReceipt(id) {
       let d = request.resource.data;
       return d.keys().hasOnly(['code', 'mime', 'data'])
-        && id.matches('^09[0-9]{8}$')
+        && id.matches('^JM-[A-Z0-9]{6}$')
         && d.mime in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
         && d.data is string && d.data.size() > 100 && d.data.size() <= 450000
         && d.code is string
@@ -89,16 +92,23 @@ service cloud.firestore {
     }
 
     match /bookings/{id} {
-      allow read, delete: if isAdmin();
-      allow create: if validBooking(id);
-      // إعادة الحجز بالرقم نفسه مسموحة فقط إن كان الحجز السابق ملغياً
-      allow update: if isAdmin() || (resource.data.status == 'ملغي' && validBooking(id));
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || validBooking(id);
     }
 
     match /receipts/{id} {
-      allow read, delete: if isAdmin();
-      allow create: if validReceipt(id);
-      allow update: if isAdmin() || (validReceipt(id) && get(/databases/$(database)/documents/bookings/$(id)).data.status == 'ملغي');
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || validReceipt(id);
+    }
+
+    // قفل «حجز واحد لكل رقم هاتف»: يُنشأ مع الحجز ولا يُنشأ ثانية ما دام موجوداً. تحذفه المديرة عند الإلغاء.
+    match /active/{phone} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (phone.matches('^09[0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && existsAfter(/databases/$(database)/documents/bookings/$(request.resource.data.code))
+        && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.code)).data.phone == phone);
     }
   }
 }

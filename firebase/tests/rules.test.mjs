@@ -47,10 +47,11 @@ const booking = (over = {}) => ({
 });
 const receipt = (over = {}) => ({ code: 'JM-ABC123', mime: 'image/jpeg', data: IMG, ...over });
 
-async function book(db, b, r) {
+async function book(db, b, r, opt = {}) {
   const batch = writeBatch(db);
-  batch.set(doc(db, 'bookings', b.phone), b);
-  if (r) batch.set(doc(db, 'receipts', b.phone), r);
+  batch.set(doc(db, 'bookings', b.code), b);
+  if (!opt.noLock) batch.set(doc(db, 'active', b.phone), { code: b.code });
+  if (r) batch.set(doc(db, 'receipts', b.code), r);
   return batch.commit();
 }
 const sham = (over = {}) => booking({ pay: 'sham', status: 'بانتظار التأكيد', txn: '884211', payChoice: 'min', payAmount: '600', ...over });
@@ -63,44 +64,51 @@ await reset();
 await t('sham booking without a receipt is refused', assertFails(book(anon(), sham())));
 await t('cash booking with a receipt is refused', assertFails(book(anon(), booking({ phone: '0933111223' }), receipt())));
 await t('receipt with a different code is refused', assertFails(book(anon(), sham({ phone: '0933111224' }), receipt({ code: 'JM-ZZZ999' }))));
-await t('receipt alone (no booking) is refused', assertFails(setDoc(doc(anon(), 'receipts', '0933111225'), receipt())));
+await t('receipt alone (no booking) is refused', assertFails(setDoc(doc(anon(), 'receipts', 'JM-RCP001'), receipt({ code: 'JM-RCP001' }))));
 await t('oversized receipt refused', assertFails(book(anon(), sham({ phone: '0933111226' }), receipt({ data: 'A'.repeat(460000) }))));
 await t('bad receipt mime refused', assertFails(book(anon(), sham({ phone: '0933111227' }), receipt({ mime: 'text/html' }))));
 
 await reset();
 await book(anon(), booking());
-await t('public cannot read a booking', assertFails(getDoc(doc(anon(), 'bookings', '0933111222'))));
+await t('public cannot read a booking', assertFails(getDoc(doc(anon(), 'bookings', 'JM-ABC123'))));
 await t('public cannot list bookings', assertFails(getDocs(collection(anon(), 'bookings'))));
-await t('public cannot read receipts', assertFails(getDoc(doc(anon(), 'receipts', '0933111222'))));
+await t('public cannot read receipts', assertFails(getDoc(doc(anon(), 'receipts', 'JM-ABC123'))));
 await t('public can read the public config', assertSucceeds(getDoc(doc(anon(), 'config/public'))));
 await t('public cannot read the private config', assertFails(getDoc(doc(anon(), 'config/private'))));
-await t('public cannot update a booking', assertFails(updateDoc(doc(anon(), 'bookings', '0933111222'), { status: 'مثبّت' })));
-await t('public cannot delete a booking', assertFails(deleteDoc(doc(anon(), 'bookings', '0933111222'))));
+await t('public cannot update a booking', assertFails(updateDoc(doc(anon(), 'bookings', 'JM-ABC123'), { status: 'مثبّت' })));
+await t('public cannot delete a booking', assertFails(deleteDoc(doc(anon(), 'bookings', 'JM-ABC123'))));
 await t('public cannot write config', assertFails(updateDoc(doc(anon(), 'config/public'), { offerFrom: 1 })));
-await t('a signed-in stranger is not the admin', assertFails(getDoc(doc(userDb(), 'bookings', '0933111222'))));
+await t('a signed-in stranger is not the admin', assertFails(getDoc(doc(userDb(), 'bookings', 'JM-ABC123'))));
 await t('a second booking for the same phone is refused', assertFails(book(anon(), booking({ code: 'JM-DDD444' }))));
-await t('admin can read a booking', assertSucceeds(getDoc(doc(adminDb(), 'bookings', '0933111222'))));
-await t('a second listed admin email can also manage', assertSucceeds(getDoc(doc(env.authenticatedContext('adm2',{email:'second@test.local'}).firestore(),'bookings','0933111222'))));
+await t('the lock cannot be read, changed or deleted by the public', Promise.all([assertFails(getDoc(doc(anon(), 'active', '0933111222'))), assertFails(updateDoc(doc(anon(), 'active', '0933111222'), { code: 'JM-ZZZ999' })), assertFails(deleteDoc(doc(anon(), 'active', '0933111222')))]));
+await t('a lock cannot be created alone', assertFails(setDoc(doc(anon(), 'active', '0933111999'), { code: 'JM-NOBOOK' })));
+await t('a booking without its phone lock is refused', assertFails(book(anon(), booking({ code: 'JM-NOLOCK', phone: '0933111888' }), null, { noLock: true })));
+await t('admin can read a booking', assertSucceeds(getDoc(doc(adminDb(), 'bookings', 'JM-ABC123'))));
+await t('a second listed admin email can also manage', assertSucceeds(getDoc(doc(env.authenticatedContext('adm2',{email:'second@test.local'}).firestore(),'bookings','JM-ABC123'))));
 await t('admin can list bookings', assertSucceeds(getDocs(collection(adminDb(), 'bookings'))));
-await t('admin can confirm a booking', assertSucceeds(updateDoc(doc(adminDb(), 'bookings', '0933111222'), { status: 'مثبّت', confirmedAt: '2026-11-27 11:00' })));
+await t('admin can confirm a booking', assertSucceeds(updateDoc(doc(adminDb(), 'bookings', 'JM-ABC123'), { status: 'مثبّت', confirmedAt: '2026-11-27 11:00' })));
 await t('admin can read the private config', assertSucceeds(getDoc(doc(adminDb(), 'config/private'))));
 await t('admin can edit the public config', assertSucceeds(updateDoc(doc(adminDb(), 'config/public'), { offerTo: Date.now() + 1000 })));
 
-// إعادة الحجز فوق حجز ملغي
+// إلغاء ثم حجز جديد بالرقم نفسه: السجل القديم يبقى كاملاً
 await reset();
 await book(anon(), booking());
 const RB = anon();
-const rebook = (over = {}) => { const b = writeBatch(RB); b.set(doc(RB, 'bookings', '0933111222'), booking({ code: 'JM-NEW111', name: 'جديدة', ...over })); return b.commit(); };
-await t('re-booking over an active booking is refused', assertFails(rebook()));
-await updateDoc(doc(adminDb(), 'bookings', '0933111222'), { status: 'ملغي' });
-await t('re-booking over a cancelled booking is accepted', assertSucceeds(rebook()));
-await t('and the customer still cannot flip a booking to confirmed', assertFails(updateDoc(doc(RB, 'bookings', '0933111222'), { status: 'مثبّت' })));
+const rebook = (over = {}) => { const b = writeBatch(RB); b.set(doc(RB, 'bookings', 'JM-NEW111'), booking({ code: 'JM-NEW111', name: 'جديدة', ...over })); b.set(doc(RB, 'active', '0933111222'), { code: 'JM-NEW111' }); return b.commit(); };
+await t('a new booking while the first is active is refused', assertFails(rebook()));
+{ const adb = adminDb(); const b = writeBatch(adb); b.update(doc(adb, 'bookings', 'JM-ABC123'), { status: 'ملغي' }); b.delete(doc(adb, 'active', '0933111222')); await b.commit(); }
+await t('after the admin cancels (lock removed) the same phone can book again', assertSucceeds(rebook()));
+await t('the cancelled booking is still there (history is kept)', (async () => { const s = await getDoc(doc(adminDb(), 'bookings', 'JM-ABC123')); if (!s.exists() || s.data().status !== 'ملغي' || s.data().name !== 'سارة') throw new Error('history lost'); })());
+await t('and both bookings are listed for the admin', (async () => { const s = await getDocs(collection(adminDb(), 'bookings')); if (s.size !== 2) throw new Error('count ' + s.size); })());
+await t('the customer cannot overwrite an old booking', assertFails(setDoc(doc(anon(), 'bookings', 'JM-ABC123'), booking({ name: 'كتابة فوق السجل' }))));
+await t('the customer still cannot flip a booking to confirmed', assertFails(updateDoc(doc(RB, 'bookings', 'JM-NEW111'), { status: 'مثبّت' })));
 
 // التحقق من الحقول
 await reset();
 const bad = {
-  'phone not matching the id': async () => { const db = anon(); const b = writeBatch(db); b.set(doc(db, 'bookings', '0933111000'), booking({ phone: '0933111999' })); return b.commit(); },
-  'invalid phone format': async () => { const db = anon(); const b = writeBatch(db); b.set(doc(db, 'bookings', '0833111222'), booking({ phone: '0833111222' })); return b.commit(); },
+  'code not matching the document id': async () => { const db = anon(); const b = writeBatch(db); b.set(doc(db, 'bookings', 'JM-OTHER1'), booking()); b.set(doc(db, 'active', '0933111222'), { code: 'JM-ABC123' }); return b.commit(); },
+  'lock pointing to another code': async () => { const db = anon(); const b = writeBatch(db); b.set(doc(db, 'bookings', 'JM-ABC123'), booking()); b.set(doc(db, 'active', '0933111222'), { code: 'JM-XXXXXX' }); return b.commit(); },
+  'invalid phone format': () => book(anon(), booking({ phone: '0833111222' })),
   'name too short': () => book(anon(), booking({ name: 'ا' })),
   'name too long': () => book(anon(), booking({ name: 'ا'.repeat(81) })),
   'note too long': () => book(anon(), booking({ note: 'x'.repeat(401) })),

@@ -4,7 +4,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from 'firebase/auth';
 import {
   initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, onSnapshot,
-  collection, FieldPath, deleteField,
+  collection, FieldPath, deleteField, writeBatch, arrayUnion,
 } from 'firebase/firestore';
 
 const CFG = __FB_CONFIG__;
@@ -32,11 +32,13 @@ const fromLocal = (s) => {
   return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 3 * 3600000;
 };
 
-function item(d) {
+function item(d, docId) {
   return {
-    id: d.code, _doc: d.phone, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time, service: d.serviceName + (d.serviceId2 ? ' + ' + d.serviceName2 : ''), price: d.price,
+    id: d.code, _doc: docId || d.code, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time,
+    service: d.serviceName + (d.serviceId2 ? ' + ' + d.serviceName2 : ''), price: d.price,
     status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham', waSent: d.waSent || '',
-    remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '', payChoice: d.payChoice || 'min', payAmount: d.payAmount || '',
+    remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '',
+    payChoice: d.payChoice || 'min', payAmount: d.payAmount || '', paidAmount: d.paidAmount || '', paidAt: d.paidAt || '', log: d.log || [],
   };
 }
 const ready = () => st.cfg !== null && st.bookings !== null && st.priv !== null;
@@ -48,7 +50,7 @@ function startListening() {
   const err = (e) => { console.warn('listen', e && e.code); };
   st.unsubs.push(onSnapshot(doc(db, 'config', 'public'), (s) => { st.cfg = s.exists() ? s.data() : {}; flush(); }, err));
   st.unsubs.push(onSnapshot(doc(db, 'config', 'private'), (s) => { st.priv = s.exists() ? s.data() : {}; flush(); }, err));
-  st.unsubs.push(onSnapshot(collection(db, 'bookings'), (s) => { st.bookings = s.docs.map((d) => item(d.data())); flush(); }, err));
+  st.unsubs.push(onSnapshot(collection(db, 'bookings'), (s) => { st.bookings = s.docs.map((d) => item(d.data(), d.id)); flush(); }, err));
 }
 function stopListening() { st.unsubs.splice(0).forEach((u) => u()); st.cfg = st.priv = st.bookings = null; st.listening = false; }
 const whenReady = () => (ready() ? Promise.resolve() : new Promise((res) => { st.waiters.push(res); }));
@@ -70,6 +72,22 @@ function settings() {
 const find = (id) => (st.bookings || []).find((b) => b.id === String(id));
 const need = (c, m) => { if (!c) throw new Error(m); };
 
+async function migrateLegacy() {
+  const old = (st.bookings || []).filter((b) => b._doc !== b.id);
+  for (const b of old) {
+    try {
+      const src = await getDoc(doc(db, 'bookings', b._doc)); if (!src.exists()) continue;
+      const batch = writeBatch(db), data = src.data();
+      batch.set(doc(db, 'bookings', b.id), data);
+      batch.delete(doc(db, 'bookings', b._doc));
+      if (b.status !== 'ملغي') { const lk = await getDoc(doc(db, 'active', b.phone)); if (!lk.exists()) batch.set(doc(db, 'active', b.phone), { code: b.id }); }
+      if (b.hasReceipt) { const r = await getDoc(doc(db, 'receipts', b._doc)); if (r.exists()) { batch.set(doc(db, 'receipts', b.id), r.data()); batch.delete(doc(db, 'receipts', b._doc)); } }
+      await batch.commit();
+    } catch (e) { console.warn('migrate', b._doc, e && e.code); }
+  }
+  return old.length;
+}
+
 const FN = {
   async adminLogin(email, pass) {
     try { await signInWithEmailAndPassword(auth, String(email || '').trim(), String(pass || '')); }
@@ -85,17 +103,43 @@ const FN = {
   async adminLogout() { stopListening(); await signOut(auth); return true; },
   async adminList() {
     startListening(); await whenReady();
+    if (!st.migrated && st.bookings.some((b) => b._doc !== b.id)) { st.migrated = true; migrateLegacy(); }
     const rank = { 'بانتظار التأكيد': 0, 'بانتظار الحضور': 1, 'مثبّت': 2, 'ملغي': 3 };
     const items = st.bookings.slice().sort((a, b) => { const ra = rank[a.status] ?? 1, rb = rank[b.status] ?? 1; return ra !== rb ? ra - rb : ((a.date + a.time) < (b.date + b.time) ? -1 : 1); });
     const s = settings();
     return { items, waMsg: s.waMsg, remindMsg: s.remindMsg, deadline: s.deadline, today: dmDate(), now: stamp(), offer: offerInfo() };
   },
-  async adminSetStatus(id, status) {
+  async adminSetStatus(id, status, extra) {
     need(['مثبّت', 'ملغي', 'بانتظار التأكيد', 'بانتظار الحضور'].includes(status), 'حالة غير صالحة.');
     const b = find(id); need(b, 'لم يُعثر على الحجز.');
+    const ref = doc(db, 'bookings', b._doc), lockRef = doc(db, 'active', b.phone);
     const patch = { status, confirmedAt: status === 'مثبّت' ? stamp() : '' };
-    await updateDoc(doc(db, 'bookings', b._doc), patch);
-    return Object.assign({}, b, patch);
+    let note = status;
+    if (extra && extra.paidAmount) {
+      const v = String(extra.paidAmount).trim().slice(0, 40); need(v, 'اكتبي المبلغ المدفوع.');
+      patch.paidAmount = v; patch.paidAt = stamp(); note += ' · مدفوع ' + v;
+    }
+    const reopening = status === 'بانتظار التأكيد' || status === 'بانتظار الحضور';
+    if (reopening && b.paidAmount) { patch.paidAmount = deleteField(); patch.paidAt = deleteField(); note += ' · أُلغي تسجيل الدفعة'; }
+    patch.log = arrayUnion(stamp() + ' · ' + note);
+    const batch = writeBatch(db);
+    batch.update(ref, patch);
+    const lock = await getDoc(lockRef);
+    if (status === 'ملغي') { if (lock.exists() && lock.data().code === b.id) batch.delete(lockRef); }
+    else if (b.status === 'ملغي') {
+      need(!lock.exists() || lock.data().code === b.id, 'لهذا الرقم حجز نشط آخر. ألغيه أولاً ثم أعيدي هذا الحجز.');
+      if (!lock.exists()) batch.set(lockRef, { code: b.id });
+    }
+    await batch.commit();
+    const out = Object.assign({}, b, { status, confirmedAt: patch.confirmedAt });
+    if (patch.paidAmount && typeof patch.paidAmount === 'string') { out.paidAmount = patch.paidAmount; out.paidAt = patch.paidAt; } else if (reopening) { out.paidAmount = ''; out.paidAt = ''; }
+    return out;
+  },
+  async adminSetPaid(id, amount) {
+    const b = find(id); need(b, 'لم يُعثر على الحجز.');
+    const v = String(amount || '').trim().slice(0, 40); need(v, 'اكتبي المبلغ المدفوع.');
+    await updateDoc(doc(db, 'bookings', b._doc), { paidAmount: v, paidAt: stamp(), log: arrayUnion(stamp() + ' · تعديل المبلغ المدفوع إلى ' + v) });
+    return Object.assign({}, b, { paidAmount: v, paidAt: stamp() });
   },
   async adminReceipt(id) {
     const b = find(id); need(b && b.hasReceipt, 'لا يوجد وصل لهذا الحجز.');

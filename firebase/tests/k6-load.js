@@ -22,10 +22,11 @@ const phone = (i) => '09' + String(10000000 + ((Number(RUN) * 997 + i * 7919) % 
 const IMG = (kb) => 'A'.repeat(kb * 1024);
 
 function commit(ph, code, pay, receiptKb) {
-  const f = { code: s(code), phone: s(ph), name: s('زبونة ' + code), note: s(''), serviceId: s('cut'), serviceName: s('قص'), date: s(day(3)), time: s('14:00'),
-    price: s('750'), deposit: s('230'), pay: s(pay), txn: s(''), status: s(pay === 'sham' ? 'بانتظار التأكيد' : 'بانتظار الحضور'), reg: s('2026-11-27 12:00:00') };
-  const writes = [{ update: { name: `${P}/bookings/${ph}`, fields: f }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }] }];
-  if (pay === 'sham') writes.push({ update: { name: `${P}/receipts/${ph}`, fields: { code: s(code), mime: s('image/jpeg'), data: s(IMG(receiptKb)) } } });
+  const f = { code: s(code), phone: s(ph), name: s('زبونة ' + code), note: s(''), serviceId: s('cut'), serviceName: s('قص'), serviceId2: s(''), serviceName2: s(''), date: s(day(3)), time: s('14:00'),
+    price: s('750'), deposit: s('230'), pay: s(pay), payChoice: s('min'), payAmount: s(pay === 'sham' ? '230' : ''), txn: s(''), status: s(pay === 'sham' ? 'بانتظار التأكيد' : 'بانتظار الحضور'), reg: s('2026-11-27 12:00:00') };
+  const writes = [{ update: { name: `${P}/bookings/${code}`, fields: f }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }] },
+    { update: { name: `${P}/active/${ph}`, fields: { code: s(code) } } }];
+  if (pay === 'sham') writes.push({ update: { name: `${P}/receipts/${code}`, fields: { code: s(code), mime: s('image/jpeg'), data: s(IMG(receiptKb)) } } });
   return http.post(`${BASE}/v1/${P.replace('/documents', '')}/documents:commit`, JSON.stringify({ writes }), JSONH);
 }
 const codeFor = (i) => 'JM-' + (RUN + String(i)).replace(/[^0-9]/g, '').slice(-6).padStart(6, '0');
@@ -70,17 +71,19 @@ export default function () {
     const doc = (p) => `${BASE}/v1/${P}/${p}`;
     commit('0922000001', 'JM-SEC001', 'sham', 5);
     const res = {
-      'read booking': http.get(doc('bookings/0922000001')).status,
+      'read booking': http.get(doc('bookings/JM-SEC001')).status,
+      'read phone lock': http.get(doc('active/0922000001')).status,
+      'delete phone lock': http.del(doc('active/0922000001')).status,
       'list bookings': http.get(doc('bookings')).status,
-      'read receipt': http.get(doc('receipts/0922000001')).status,
+      'read receipt': http.get(doc('receipts/JM-SEC001')).status,
       'list receipts': http.get(doc('receipts')).status,
       'read private config': http.get(doc('config/private')).status,
       'list config': http.get(doc('config')).status,
-      'patch booking status': http.patch(doc('bookings/0922000001?updateMask.fieldPaths=status'), JSON.stringify({ fields: { status: s('مثبّت') } }), JSONH).status,
-      'delete booking': http.del(doc('bookings/0922000001')).status,
-      'delete receipt': http.del(doc('receipts/0922000001')).status,
+      'patch booking status': http.patch(doc('bookings/JM-SEC001?updateMask.fieldPaths=status'), JSON.stringify({ fields: { status: s('مثبّت') } }), JSONH).status,
+      'delete booking': http.del(doc('bookings/JM-SEC001')).status,
+      'delete receipt': http.del(doc('receipts/JM-SEC001')).status,
       'write public config': http.patch(doc('config/public?updateMask.fieldPaths=offerFrom'), JSON.stringify({ fields: { offerFrom: { integerValue: '1' } } }), JSONH).status,
-      'forged admin token': http.get(doc('bookings/0922000001'), { headers: { Authorization: 'Bearer eyJhbGciOiJub25lIn0.eyJlbWFpbCI6ImFkbWluQHRlc3QubG9jYWwifQ.' } }).status,
+      'forged admin token': http.get(doc('bookings/JM-SEC001'), { headers: { Authorization: 'Bearer eyJhbGciOiJub25lIn0.eyJlbWFpbCI6ImFkbWluQHRlc3QubG9jYWwifQ.' } }).status,
     };
     for (const [k, v] of Object.entries(res)) console.log(`SEC ${k}: ${v}`);
     check(res, Object.fromEntries(Object.keys(res).map((k) => [k + ' denied', (r) => r[k] === 403 || r[k] === 401])));
