@@ -494,6 +494,21 @@
    "cur": "$",
    "available": true,
    "order": 330
+  },
+  "bridefull": {
+   "name": "باكج العروس كاملة",
+   "category": "الميك أب",
+   "price": 13000,
+   "priceHi": 0,
+   "offer": 10400,
+   "offerHi": 0,
+   "from": false,
+   "note": "",
+   "deposit": 0,
+   "depFull": false,
+   "cur": "",
+   "available": true,
+   "order": 340
   }
  },
  "offerFrom": 0,
