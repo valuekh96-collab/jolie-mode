@@ -36,7 +36,7 @@ function item(d) {
   return {
     id: d.code, _doc: d.phone, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time, service: d.serviceName + (d.serviceId2 ? ' + ' + d.serviceName2 : ''), price: d.price,
     status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham', waSent: d.waSent || '',
-    remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '',
+    remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '', payChoice: d.payChoice || 'min', payAmount: d.payAmount || '',
   };
 }
 const ready = () => st.cfg !== null && st.bookings !== null && st.priv !== null;

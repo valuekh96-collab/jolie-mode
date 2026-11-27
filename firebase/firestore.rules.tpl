@@ -19,7 +19,7 @@ service cloud.firestore {
 
     function bookingFields() {
       return ['code', 'phone', 'name', 'note', 'serviceId', 'serviceName', 'date', 'time', 'price', 'deposit',
-              'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2'];
+              'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2', 'payChoice', 'payAmount'];
     }
 
     // الحجز المقبول من الزبونة (يُكتب كاملاً: إنشاء، أو إعادة حجز فوق حجز ملغي)
@@ -46,6 +46,12 @@ service cloud.firestore {
         && d.price is string && d.price.size() >= 1 && d.price.size() <= 80
         && d.deposit is string && d.deposit.size() <= 80
         && d.pay in ['cash', 'sham']
+        && d.payChoice in ['min', 'full', 'custom']
+        && d.payAmount is string && d.payAmount.size() <= 80
+        // الحد الأدنى دائماً العربون: الحضور بلا مبلغ، وشام كاش إمّا العربون أو الكامل أو مبلغ أعلى
+        && (d.pay == 'cash' ? (d.payChoice == 'min' && d.payAmount == '') : d.payAmount.size() >= 1)
+        && (d.pay == 'sham' && d.payChoice == 'min' ? d.payAmount == d.deposit : true)
+        && (d.payChoice == 'full' ? d.payAmount == d.price : true)
         && d.status == (d.pay == 'sham' ? 'بانتظار التأكيد' : 'بانتظار الحضور')
         && d.txn is string && d.txn.size() <= 60
         && d.reg is string && d.reg.size() <= 30

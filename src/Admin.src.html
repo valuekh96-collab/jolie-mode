@@ -292,7 +292,11 @@ function detailBody(b){
   var wc=el('a','w','واتساب');wc.href=waUrl(b.phone);wc.target='_blank';wc.rel='noopener';ph.appendChild(wc);ph.appendChild(el('span','chip',b.pay||'—'));d.appendChild(ph);
   d.appendChild(el('div','svc',b.service+' · '+withCur(b.price)));
   d.appendChild(el('div','when',longDate(b.date)+' · '+t12(b.time)));
-  if(b.deposit&&b.status!=='ملغي'){var dp=el('div','dep');var l=el('div');l.appendChild(el('small','',pend?'المبلغ الواجب أن يطابق الوصل':'دفعة التثبيت المطلوبة'));dp.appendChild(l);dp.appendChild(el('b','',withCur(b.deposit)));d.appendChild(dp)}
+  if(b.deposit&&b.status!=='ملغي'){var dp=el('div','dep');var l=el('div');var amt=(b.pay==='شام كاش'&&b.payAmount)?b.payAmount:b.deposit;
+    l.appendChild(el('small','',pend?'المبلغ الواجب أن يطابق الوصل':(b.pay==='شام كاش'&&b.payAmount?'المبلغ المحوَّل':'دفعة التثبيت المطلوبة')));
+    if(b.pay==='شام كاش'&&b.payChoice==='full')l.appendChild(el('small','','دفعت المبلغ كاملاً ✓'));
+    else if(b.pay==='شام كاش'&&b.payChoice==='custom')l.appendChild(el('small','','أكثر من العربون (الحد الأدنى '+withCur(b.deposit)+')'));
+    dp.appendChild(l);dp.appendChild(el('b','',withCur(amt)));d.appendChild(dp)}
   var m=el('div','meta');if(b.txn)m.appendChild(el('span','','رقم الحوالة: '+b.txn));m.appendChild(el('span','',b.id));d.appendChild(m);
   if(b.note)d.appendChild(el('div','nt',b.note));
   if(b.hasReceipt){var rb=el('div','rbox');d.appendChild(rb);showReceiptInto(b,rb)}
@@ -324,7 +328,7 @@ function card(b){
   if(A.fresh[b.id])d.appendChild(el('span','new','جديد'));
   var l=el('div','rl');l.appendChild(el('div','nm',b.name));l.appendChild(el('div','rs',b.service));
   l.appendChild(el('div','rt',(A.tab==='بانتظار التأكيد'?longDate(b.date)+' · ':'')+t12(b.time)+' · '+(b.pay||'—')));d.appendChild(l);
-  var r=el('div','rr');if(b.deposit&&b.status!=='ملغي')r.appendChild(el('b','ra',withCur(b.deposit)));
+  var r=el('div','rr');if(b.deposit&&b.status!=='ملغي')r.appendChild(el('b','ra',withCur((b.pay==='شام كاش'&&b.payAmount)?b.payAmount:b.deposit)));
   var h=pend?['بانتظار مراجعتك','hot']:wait?(b.remindSent?['أُرسل تذكير ✓','good']:['لم يُذكَّر','']):conf?(b.waSent?['أُرسل التأكيد ✓','good']:['لم يُرسل التأكيد','hot']):['',''];
   if(h[0])r.appendChild(el('span','rh '+h[1],h[0]));d.appendChild(r);d.appendChild(el('span','chev','‹'));
   d.onclick=function(){detailSheet(b)};d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();detailSheet(b)}};

@@ -232,6 +232,12 @@ body.cat #offer,body.cat #s2,body.cat #s3,body.cat #s4,body.cat #bar{display:non
 .selbar .chip button{border:0;background:#efe4d0;border-radius:50%;width:22px;height:22px;line-height:20px;cursor:pointer;color:var(--brown)}
 .selbar .tot{font-weight:700;margin:4px 0}
 .selbar .go2{margin-top:8px;width:100%}
+.payamt{margin:0 0 14px}
+.payamt .po{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:8px;cursor:pointer;color:var(--brown)}
+.payamt .po b{display:block;font-size:15.5px}.payamt .po small{display:block;color:var(--muted);font-size:13px}
+.payamt .po em{font:700 16px Cairo,sans-serif;font-style:normal;white-space:nowrap}
+.payamt .po[aria-pressed=true]{border-color:var(--bronze);background:#fbf3e6;box-shadow:0 0 0 3px rgba(168,123,79,.16)}
+.payamt .cin{display:block;width:100%;margin-top:8px;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;direction:ltr;text-align:right}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -276,6 +282,7 @@ body.cat #s1 h2 .n{display:none}
       </div>
       <div id="cashBox" class="pbox" style="display:none"><div class="warn" id="cash-note"></div></div>
       <div id="shamBox" class="pbox" style="display:none">
+        <div id="payamt" class="payamt" style="display:none"></div>
         <p class="ptitle">ادفعي <em id="amt"></em> عبر شام كاش</p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
           <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><a id="qrdl" href="#" download="jolie-mode-shamcash.png" target="_blank" rel="noopener">تحميل</a></div></div>
@@ -294,7 +301,7 @@ body.cat #s1 h2 .n{display:none}
     <div class="tick">✓</div><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
     <div class="rows">
       <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
-      <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div><span>دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
+      <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div><span id="r-dpl">دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
     </div>
   </section>
 </div>
@@ -367,6 +374,8 @@ function fsSum(parts,on,fn){var g={};parts.forEach(function(s){var k=fsCur(s),n=
 function fsLabel(g){var keys=Object.keys(g).sort(),multi=keys.length>1;return keys.map(function(k){var x=g[k];return (x.from?'ابتداءً من ':'')+(x.hi>x.lo?x.lo+'–'+x.hi:String(x.lo))+(k==='$'?'$':(multi?' ل.س':''))}).join(' + ')}
 function fsComboPrice(parts,on){return fsLabel(fsSum(parts,on,fsNum))}
 function fsComboDep(parts,on){return fsLabel(fsSum(parts,on,fsDepNum))}
+function fsExact(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDepNum),k=Object.keys(gd);if(k.length!==1)return null;var p=gp[k[0]],q=gd[k[0]];
+  if(p.from||p.hi>p.lo||q.from||q.hi>q.lo)return null;return {k:k[0],tot:p.lo,min:q.lo}}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
 function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
 function fsBook(d){
@@ -385,10 +394,17 @@ function fsBook(d){
   var now=Date.now()+(S.skew||0),on=S.offerEnd>0&&now>=S.offerFrom&&now<S.offerEnd;
   var pend=fsPend(),code=(pend&&pend.phone===phone&&pend.key===d.key)?pend.code:fsCode();
   var price=fsComboPrice(parts,on),dep=fsComboDep(parts,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
-  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,pay:d.pay,status:status};
+  /* كم ستحوّل: العربون (الحد الأدنى)، أو كامل المبلغ، أو مبلغ بينهما. لا ينزل عن العربون أبداً */
+  var choice='min',payAmount='';
+  if(d.pay==='sham'){var ei=fsExact(parts,on);payAmount=dep;
+    if(d.payChoice==='full'&&ei&&ei.tot>ei.min){choice='full';payAmount=price}
+    else if(d.payChoice==='custom'){var n=Math.round(Number(d.payCustom));
+      if(!ei||isNaN(n)||n<ei.min||n>ei.tot)return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei?' ولا يزيد عن '+ei.tot:'')+'.');
+      if(n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(n>ei.min){choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}}
+  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
   var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
-    price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
+    price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),payChoice:fsStr(choice),payAmount:fsStr(payAmount),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
   var writes=[{update:{name:fsDoc('bookings/'+phone),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
   if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+phone),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});
   return fsPost(fsDoc('').replace(/\/$/,'')+':commit',{writes:writes}).then(function(){fsPend(null);return rec},function(e){
@@ -492,7 +508,7 @@ function chooseService(s){
     else{var g=grpKey(s);if(g)for(i=0;i<S.sel.length;i++)if(grpKey(S.sel[i])===g){S.sel.splice(i,1);break}
       if(S.sel.length>=2){selHint('يمكنكِ اختيار خدمتين كحدٍّ أقصى. أزيلي واحدة لاختيار غيرها.');return}
       S.sel.push(s)}
-    S.service=S.sel.length?makeCombo(S.sel):null;S.time='';renderServices();renderSelbar();scheduleSave();
+    S.service=S.sel.length?makeCombo(S.sel):null;S.time='';S.payChoice='min';S.payCustom=0;renderServices();renderSelbar();scheduleSave();
     if(!S.service){['s2','s3','s4'].forEach(function(x){$(x).classList.add('off')});$('s1').classList.remove('done');update();return}
     $('s2').classList.remove('off');if(S.date)loadTimes();update();
     if(S.sel.length===2){$('s1').classList.add('done');setTimeout(function(){$('s2').scrollIntoView({behavior:'smooth',block:'start'})},320)}
@@ -576,17 +592,36 @@ function renderDep(){
   b.appendChild(el('small','',d.custom?'دفعة التثبيت المطلوبة لتأكيد الحجز'+(d.pct?' ('+d.pct+'%)':''):'دفعة التثبيت: كامل مبلغ الخدمة'));
   b.appendChild(el('b','',d.amt+' '+d.cur));
   if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' '+d.cur+' تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
+S.payChoice='min';S.payCustom=0;
+function amtInfo(){if(!S.service)return null;return fsExact(S.service.combo?S.service.parts:[S.service],S.offerActive)}
+function unitAmt(n,k){return fmt(n)+' '+(k==='$'?'$':'ل.س')}
+function payChosenLabel(){
+  var di=depositInfo(S.service),ei=amtInfo();
+  if(S.pay==='sham'&&ei){if(S.payChoice==='full'&&ei.tot>ei.min)return unitAmt(ei.tot,ei.k);
+    if(S.payChoice==='custom'&&S.payCustom>=ei.min&&S.payCustom<=ei.tot)return unitAmt(S.payCustom,ei.k)}
+  return di.amt+' '+di.cur}
+function customOk(){var e=amtInfo();return !!(e&&S.payCustom>=e.min&&S.payCustom<=e.tot)}
+function renderPayAmt(){
+  var box=$('payamt');if(!box)return;var sig=S.pay+'|'+(S.service&&S.service.id)+'|'+S.payChoice+'|'+S.offerActive;if(box._sig===sig)return;box._sig=sig;
+  box.innerHTML='';if(S.pay!=='sham'||!S.service){box.style.display='none';return}
+  var ei=amtInfo();box.style.display='';box.appendChild(el('label','','كم تريدين أن تدفعي الآن؟'));
+  if(!ei||ei.tot<=ei.min){box.appendChild(el('div','hint','تدفعين دفعة التثبيت المطلوبة، ويُحدَّد الباقي عند حضوركِ.'));return}
+  [['min','العربون فقط','والباقي '+unitAmt(ei.tot-ei.min,ei.k)+' تدفعينه عند الحضور',unitAmt(ei.min,ei.k)],['full','المبلغ كاملاً','لا يتبقى عليكِ شيء',unitAmt(ei.tot,ei.k)],['custom','مبلغ آخر','أي مبلغ بين العربون والمبلغ الكامل','']].forEach(function(o){
+    var b=el('button','po');b.type='button';b.setAttribute('aria-pressed',S.payChoice===o[0]);var l=el('div');l.appendChild(el('b','',o[1]));l.appendChild(el('small','',o[2]));b.appendChild(l);if(o[3])b.appendChild(el('em','',o[3]));
+    b.onclick=function(){S.payChoice=o[0];if(o[0]!=='custom')S.payCustom=0;box._sig='';renderPayAmt();update()};box.appendChild(b)});
+  if(S.payChoice==='custom'){var i=el('input','cin');i.type='number';i.inputMode='numeric';i.min=ei.min;i.max=ei.tot;i.placeholder='من '+fmt(ei.min)+' إلى '+fmt(ei.tot);if(S.payCustom)i.value=S.payCustom;
+    i.oninput=function(){S.payCustom=Math.round(Number(i.value))||0;update()};box.appendChild(i);box.appendChild(el('div','hint','لا يقل عن '+unitAmt(ei.min,ei.k)+' ولا يزيد عن '+unitAmt(ei.tot,ei.k)+'.'))}}
 function update(){
   var ph=normPhone($('phone').value);
   var payOk=S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
-  var ok=S.service&&S.date&&S.time&&ph&&payOk&&!S.existing&&$('name').value.trim().length>=2;
+  var ok=S.service&&S.date&&S.time&&ph&&payOk&&!S.existing&&$('name').value.trim().length>=2&&(S.pay!=='sham'||S.payChoice!=='custom'||customOk());
   $('go').disabled=!ok||S.busy;
   var txt=S.service?(S.service.name+(S.date?' · '+longDate(S.date):'')+(S.time?' · '+t12(S.time):'')):'اختاري خدمة للبدء';
   if(S.existing)txt=S.existing.status==='مثبّت'?'تم تثبيت حجزكِ':'لديكِ حجز مسبق بهذا الرقم. للتعديل تواصلي مع الصالون';
   else if(S.service&&S.date&&S.time&&!S.pay)txt='اختاري طريقة الدفع لإكمال الطلب';
   else if(S.pay==='sham'&&!S.receipt&&S.service&&S.date&&S.time)txt='ارفعي صورة وصل الدفع لإرسال الطلب';
   $('sum').textContent=txt;
-  $('amt').textContent=S.service?depositInfo(S.service).amt+' '+depositInfo(S.service).cur:'';renderDep();
+  $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();
 }
 function showErr(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
 function applyMode(){
@@ -701,13 +736,13 @@ $('clrDraft').onclick=function(){clearDraft();location.reload()};
 
 $('go').onclick=function(){
   if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
-  var req=call('bookAppointment',{serviceId:S.sel.length?S.sel[0].id:S.service.id,serviceIds:MULTI?S.sel.map(function(x){return x.id}):null,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
+  var req=call('bookAppointment',{payChoice:S.payChoice,payCustom:S.payCustom,serviceId:S.sel.length?S.sel[0].id:S.service.id,serviceIds:MULTI?S.sel.map(function(x){return x.id}):null,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
       pay:S.pay,txn:$('txn').value,receipt:S.pay==='sham'&&S.receipt?{name:S.receipt.name,mime:S.receipt.mime,data:S.receipt.data}:null});
   req.then(function(r){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
     $('dtitle').textContent=S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك';
     $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 0112152887 · 0966111899 · 0961110608';
-    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.deposit||r.price);
+    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.payAmount||r.deposit||r.price);$('r-dpl').textContent=r.payAmount?'المبلغ المحوَّل':'دفعة التثبيت';
     $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
     S.doneFlag=true;clearDraft();
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
