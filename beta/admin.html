@@ -307,7 +307,8 @@ function detailBody(b){
   var ph=el('div','ph'),a=el('a','',b.phone);a.href='tel:'+b.phone;ph.appendChild(a);
   var wc=el('a','w','واتساب');wc.href=waUrl(b.phone);wc.target='_blank';wc.rel='noopener';ph.appendChild(wc);ph.appendChild(el('span','chip',b.pay||'—'));d.appendChild(ph);
   d.appendChild(el('div','svc',b.service+' · '+withCur(b.price)));
-  d.appendChild(el('div','when',longDate(b.date)+' · '+t12(b.time)));
+  if(b.date2){d.appendChild(el('div','when','▪ '+b.service1+': '+longDate(b.date)+' · '+t12(b.time)));d.appendChild(el('div','when','▪ '+b.service2+': '+longDate(b.date2)+' · '+t12(b.time2)))}
+  else d.appendChild(el('div','when',longDate(b.date)+' · '+t12(b.time)));
   if(b.deposit&&b.status!=='ملغي'){var dp=el('div','dep');var l=el('div');var amt=(b.pay==='شام كاش'&&b.payAmount)?b.payAmount:b.deposit;
     l.appendChild(el('small','',pend?'المبلغ الواجب أن يطابق الوصل':(b.pay==='شام كاش'&&b.payAmount?'المبلغ المحوَّل':'دفعة التثبيت المطلوبة')));
     if(b.pay==='شام كاش'&&b.payChoice==='full')l.appendChild(el('small','','دفعت المبلغ كاملاً ✓'));
@@ -450,9 +451,9 @@ var NL=String.fromCharCode(10),RF='all';
 function paidSums(list){var t={'':0,'$':0};list.forEach(function(b){if(!b.paidAmount)return;String(b.paidAmount).split('+').forEach(function(p){t[unitOf(p)]+=numOf(p)})});return t}
 function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function exportCsv(){
-  var head=['رقم الحجز','الاسم','الهاتف','الخدمة','التاريخ','الوقت','السعر','العربون المطلوب','طريقة الدفع','المبلغ المدفوع','وقت تسجيل الدفعة','الحالة','وقت الحجز','وقت التثبيت','رقم الحوالة','ملاحظات الزبونة','سجل العمليات'];
+  var head=['رقم الحجز','الاسم','الهاتف','الخدمة','التاريخ','الوقت','التاريخ (الخدمة الثانية)','الوقت (الخدمة الثانية)','السعر','العربون المطلوب','طريقة الدفع','المبلغ المدفوع','وقت تسجيل الدفعة','الحالة','وقت الحجز','وقت التثبيت','رقم الحوالة','ملاحظات الزبونة','سجل العمليات'];
   var rows=A.items.slice().sort(function(a,b){return (b.date+b.time)<(a.date+a.time)?-1:1}).map(function(b){
-    return [b.id,b.name,'="'+String(b.phone).replace(/[^0-9]/g,'')+'"',b.service,b.date,b.time,b.price,b.deposit,b.pay,b.paidAmount,b.paidAt,b.status,b.reg,b.confirmedAt,b.txn,b.note,(b.log||[]).join(' | ')].map(function(x,i){return i===2?x:csvCell(x)}).join(',')});
+    return [b.id,b.name,'="'+String(b.phone).replace(/[^0-9]/g,'')+'"',b.service,b.date,b.time,b.date2,b.time2,b.price,b.deposit,b.pay,b.paidAmount,b.paidAt,b.status,b.reg,b.confirmedAt,b.txn,b.note,(b.log||[]).join(' | ')].map(function(x,i){return i===2?x:csvCell(x)}).join(',')});
   var csv='﻿'+head.map(csvCell).join(',')+NL+rows.join(NL);
   var a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='jolie-mode-bookings-'+(A.today||'')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
   lstore('jm_last_export',new Date().toISOString().slice(0,16).replace('T',' '))}
@@ -470,7 +471,7 @@ function drawRecords(c){
     var rows=all.filter(function(x){return (RF==='all'||x.status===RF)&&(!q||(x.name+' '+x.phone+' '+x.id+' '+x.service).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return (b.date+b.time)<(a.date+a.time)?-1:1});
     if(!rows.length){wrap.appendChild(el('div','empty','لا سجلات مطابقة.'));return}
     var tb=el('table','rec'),th=el('thead'),tr=el('tr');['الاسم','الهاتف','الموعد','الخدمة','المدفوع','الحالة'].forEach(function(h){tr.appendChild(el('th','',h))});th.appendChild(tr);tb.appendChild(th);
-    var bd=el('tbody');rows.forEach(function(b){var r=el('tr','r');r.appendChild(el('td','n',b.name));r.appendChild(el('td','ph',b.phone));r.appendChild(el('td','',longDate(b.date)+' · '+t12(b.time)));r.appendChild(el('td','',b.service));
+    var bd=el('tbody');rows.forEach(function(b){var r=el('tr','r');r.appendChild(el('td','n',b.name));r.appendChild(el('td','ph',b.phone));r.appendChild(el('td','',longDate(b.date)+' · '+t12(b.time)+(b.date2?' / '+longDate(b.date2)+' · '+t12(b.time2):'')));r.appendChild(el('td','',b.service));
       r.appendChild(el('td','p',b.paidAmount?withCur(b.paidAmount):'—'));var st=el('td');st.appendChild(el('span','pill '+({'بانتظار التأكيد':'s0','بانتظار الحضور':'s1','مثبّت':'s2','ملغي':'s3'}[b.status]||'s1'),b.status));r.appendChild(st);
       r.onclick=function(){detailSheet(b)};bd.appendChild(r)});tb.appendChild(bd);wrap.appendChild(tb);
     var ft=el('div','hint','عدد السجلات: '+rows.length);ft.style.padding='8px 10px';wrap.appendChild(ft)}
