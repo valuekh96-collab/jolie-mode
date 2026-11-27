@@ -224,6 +224,10 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
 .dep small{display:block;color:var(--muted);font-size:13.5px}
 .dep b{display:block;font:700 28px/1.25 Cairo,sans-serif;color:var(--brown);margin:1px 0;font-variant-numeric:tabular-nums}
 .dep .rest{margin-top:2px;font-size:14px;color:var(--brown2)}
+body.cat #offer,body.cat #s2,body.cat #s3,body.cat #s4,body.cat #bar,body.cat #mine{display:none!important}
+.cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
+body.cat .svc{cursor:default}
+body.cat #s1 h2 .n{display:none}
 </style>
 </head>
 <body>
@@ -240,7 +244,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
   </div>
 
   <main id="flow">
-    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><button type="button" class="lnk" id="mine">لديكِ حجز مسبق؟ عدّلي موعدكِ</button></section>
+    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعارها. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p><button type="button" class="lnk" id="mine">لديكِ حجز مسبق؟ عدّلي موعدكِ</button></section>
 
     <section id="s2" class="off"><h2><span class="n">2</span>اختاري الموعد</h2>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
@@ -252,7 +256,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
       <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
       <p class="hint err" id="pherr" style="display:none">اكتبي رقماً من 10 أرقام يبدأ بـ 09.</p>
-      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+9632152887" dir="ltr">215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div></div>
+      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
     </section>
@@ -362,6 +366,7 @@ function renderServices(){
     box.appendChild(c)});
 }
 function chooseService(s){
+  if(!S.bookOpen)return;
   S.service=s;S.time='';renderServices();scheduleSave();
   $('s1').classList.add('done');$('s2').classList.remove('off');
   if(S.date)loadTimes();
@@ -561,7 +566,7 @@ $('go').onclick=function(){
   req.then(function(r){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
     $('dtitle').textContent=S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك';
-    $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 2152887 · 0966111899 · 0961110608';
+    $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 0112152887 · 0966111899 · 0961110608';
     $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.deposit||r.price);
     $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
     S.doneFlag=true;clearDraft();
@@ -584,7 +589,8 @@ function buildRing(){
 }
 function setOffer(s,nowSrv){
   S.offerFrom=s.offerFrom||0;S.offerEnd=s.offerEnd||0;S.offerTotal=Math.max(1,S.offerEnd-S.offerFrom);
-  S.offerActive=S.offerEnd>0&&nowSrv>=S.offerFrom&&nowSrv<S.offerEnd}
+  S.offerActive=S.offerEnd>0&&nowSrv>=S.offerFrom&&nowSrv<S.offerEnd;setBookOpen(S.offerEnd>0&&nowSrv>=S.offerFrom)}
+function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعارها';if(!S.bookOpen&&S.service){S.service=null}}
 function initOffer(){
   var offs=S.setup.services.filter(function(s){return s.offer>0&&s.price>0});
   if(!offs.length||!S.offerEnd){$('offer').style.display='none';S.offerActive=false;return}
@@ -602,6 +608,7 @@ function tick(){
   if(now<S.offerFrom){ph='soon';left=S.offerFrom-now}else if(now<S.offerEnd){ph='on';left=S.offerEnd-now}else{ph='end';left=0}
   $('offer').classList.toggle('end',ph==='end');
   var act=ph==='on';if(S.offerActive!==act){S.offerActive=act;renderServices();update()}
+  var bo=ph!=='soon';if(S.bookOpen!==bo){setBookOpen(bo);renderServices();update()}
   if(ph==='end'){$('otag').textContent='انتهى العرض';$('otitle').textContent='الأسعار الأصلية سارية';lights(0);return}
   $('otag').textContent=ph==='soon'?'عرض قادم':'عرض لفترة محدودة';$('otitle').textContent=S.offerTitle;
   $('cdl').textContent=ph==='soon'?'يبدأ بعد':'ينتهي بعد';digits(left);
