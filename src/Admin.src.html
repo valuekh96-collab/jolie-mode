@@ -311,7 +311,7 @@ function detailBody(b){
   if(b.deposit&&b.status!=='ملغي'){var dp=el('div','dep');var l=el('div');var amt=(b.pay==='شام كاش'&&b.payAmount)?b.payAmount:b.deposit;
     l.appendChild(el('small','',pend?'المبلغ الواجب أن يطابق الوصل':(b.pay==='شام كاش'&&b.payAmount?'المبلغ المحوَّل':'دفعة التثبيت المطلوبة')));
     if(b.pay==='شام كاش'&&b.payChoice==='full')l.appendChild(el('small','','دفعت المبلغ كاملاً ✓'));
-    else if(b.pay==='شام كاش'&&b.payChoice==='custom')l.appendChild(el('small','','أكثر من العربون (الحد الأدنى '+withCur(b.deposit)+')'));
+    else if(b.pay==='شام كاش'&&b.payChoice==='custom'&&numOf(b.payAmount)>numOf(b.deposit))l.appendChild(el('small','','أكثر من العربون (الحد الأدنى '+withCur(b.deposit)+')'));
     if(FSA&&b.paidAmount){l.innerHTML='';l.appendChild(el('small','','المبلغ المدفوع ✓ (سُجّل '+(b.paidAt||'')+')'));amt=b.paidAmount;
       if(minDeposit(b)&&numOf(b.paidAmount)>minDeposit(b)&&!isMixed(b))l.appendChild(el('small','','أكثر من العربون (الحد الأدنى '+withCur(b.deposit)+')'))}
     dp.appendChild(l);dp.appendChild(el('b','',withCur(amt)));d.appendChild(dp)}

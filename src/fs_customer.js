@@ -56,6 +56,8 @@ function fsSum(parts,on,fn){var g={};parts.forEach(function(s){var k=fsCur(s),n=
 function fsLabel(g){var keys=Object.keys(g).sort(),multi=keys.length>1;return keys.map(function(k){var x=g[k];return (x.from?'ابتداءً من ':'')+(x.hi>x.lo?x.lo+'–'+x.hi:String(x.lo))+(k==='$'?'$':(multi?' ل.س':''))}).join(' + ')}
 function fsComboPrice(parts,on){return fsLabel(fsSum(parts,on,fsNum))}
 function fsComboDep(parts,on){return fsLabel(fsSum(parts,on,fsDepNum))}
+function fsPayInfo(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDepNum),k=Object.keys(gd);if(k.length!==1)return null;var p=gp[k[0]],q=gd[k[0]];
+  var exact=!p.from&&p.hi<=p.lo&&!q.from&&q.hi<=q.lo;return {k:k[0],min:q.lo,tot:exact?p.lo:null}}
 function fsExact(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDepNum),k=Object.keys(gd);if(k.length!==1)return null;var p=gp[k[0]],q=gd[k[0]];
   if(p.from||p.hi>p.lo||q.from||q.hi>q.lo)return null;return {k:k[0],tot:p.lo,min:q.lo}}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
@@ -78,11 +80,12 @@ function fsBook(d){
   var price=fsComboPrice(parts,on),dep=fsComboDep(parts,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
   /* كم ستحوّل: العربون (الحد الأدنى)، أو كامل المبلغ، أو مبلغ بينهما. لا ينزل عن العربون أبداً */
   var choice='min',payAmount='';
-  if(d.pay==='sham'){var ei=fsExact(parts,on);payAmount=dep;
-    if(d.payChoice==='full'&&ei&&ei.tot>ei.min){choice='full';payAmount=price}
+  if(d.pay==='sham'){var ei=fsPayInfo(parts,on);payAmount=dep;
+    if(d.payChoice==='full'&&ei&&ei.tot!=null&&ei.tot>ei.min){choice='full';payAmount=price}
     else if(d.payChoice==='custom'){var n=Math.round(Number(d.payCustom));
-      if(!ei||isNaN(n)||n<ei.min||n>ei.tot)return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei?' ولا يزيد عن '+ei.tot:'')+'.');
-      if(n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(n>ei.min){choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}}
+      if(!ei||isNaN(n)||n<ei.min||(ei.tot!=null&&n>ei.tot))return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei&&ei.tot!=null?' ولا يزيد عن '+ei.tot:'')+'.');
+      if(ei.tot!=null&&n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(ei.tot!=null&&n===ei.min){choice='min';payAmount=dep}else{choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}
+    else if(ei&&ei.tot==null){choice='custom';payAmount=String(ei.min)+(ei.k==='$'?'$':'')}}   /* خدمة بسعر غير ثابت: العربون هو الحد الأدنى كرقم */
   var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
   var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
