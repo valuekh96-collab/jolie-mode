@@ -224,7 +224,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
 .dep small{display:block;color:var(--muted);font-size:13.5px}
 .dep b{display:block;font:700 28px/1.25 Cairo,sans-serif;color:var(--brown);margin:1px 0;font-variant-numeric:tabular-nums}
 .dep .rest{margin-top:2px;font-size:14px;color:var(--brown2)}
-body.cat #offer,body.cat #s2,body.cat #s3,body.cat #s4,body.cat #bar,body.cat #mine{display:none!important}
+body.cat #offer,body.cat #s2,body.cat #s3,body.cat #s4,body.cat #bar{display:none!important}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -244,7 +244,7 @@ body.cat #s1 h2 .n{display:none}
   </div>
 
   <main id="flow">
-    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعار العرض. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p><button type="button" class="lnk" id="mine">لديكِ حجز مسبق؟ عدّلي موعدكِ</button></section>
+    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعار العرض. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p></section>
 
     <section id="s2" class="off"><h2><span class="n">2</span>اختاري الموعد</h2>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
@@ -475,7 +475,6 @@ function phoneChanged(){
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
-$('mine').onclick=function(){$('s3').classList.remove('off');$('s3').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){$('phone').focus()},400)};
 $('name').oninput=update;$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=$('phone').value.trim();$('pherr').style.display=v&&!normPhone(v)?'block':'none'};
 /* ---------- الدفع ---------- */
