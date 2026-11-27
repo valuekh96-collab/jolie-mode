@@ -6,3 +6,4 @@ dist-site/
 dist-prod/
 dist-chk/
 firebase/dist-site/
+firebase/public/
