@@ -113,6 +113,12 @@ var LOGO='data:image/webp;base64,UklGRrIVAABXRUJQVlA4WAoAAAAQAAAAYwAAYQAAQUxQSHg
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 var $=function(i){return document.getElementById(i)};
+var DEF_REMIND='أهلاً {الاسم} 🤍
+حجزكِ في جولي مود بانتظار التثبيت.
+الخدمة: {الخدمة}
+الموعد: {التاريخ} الساعة {الوقت}
+لتثبيت الحجز يرجى الحضور {المهلة}، وإلا سيُعتبر الحجز ملغياً.
+رقم الحجز: {الرقم}';
 var A={token:'',items:[],waMsg:'',remindMsg:'',deadline:'',offer:null,today:'',draft:{},set:null,view:'follow',tab:'بانتظار التأكيد',q:'',busy:false,timer:0,seen:null,fresh:{},rc:{},rcq:[],rcrun:false,toastFor:''};
 function withCur(label){label=String(label==null?'':label);return /\$$/.test(label)?label.replace(/\$$/,' $'):label+' ل.س'}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
@@ -160,7 +166,7 @@ function pendingIds(){return A.items.filter(function(x){return x.status==='با�
 function load(quiet){
   return call('adminList',A.token).then(function(r){
     var first=!A.items.length&&!A.loaded;A.loaded=true;
-    A.items=r.items;A.waMsg=r.waMsg;A.remindMsg=r.remindMsg;A.deadline=r.deadline;A.offer=r.offer;A.today=r.today;
+    A.items=r.items;A.waMsg=r.waMsg;A.remindMsg=r.remindMsg||DEF_REMIND;A.deadline=r.deadline||'خلال يومي 8 و 9 كانون الأول';A.offer=r.offer;A.today=r.today;
     var seen=A.seen;if(!seen){try{seen=JSON.parse(lstore('jm_seen')||'null')}catch(e){}A.seen=seen}
     var ids=r.items.map(function(x){return x.id});
     if(!seen){A.seen=ids.slice();lstore('jm_seen',JSON.stringify(A.seen))}   // أول مرة: لا شيء «جديد»
