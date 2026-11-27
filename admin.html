@@ -61,6 +61,14 @@ input:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(168,123,79,.18)
 .bulbs{display:flex;justify-content:center;gap:8px;margin:2px 0 14px}
 .bulbs i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff7e0,var(--glow) 55%,#d99a4c);box-shadow:0 0 7px 1px rgba(255,200,120,.75)}
 .wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+
+.ocard{border-color:#e3c9a0;background:linear-gradient(180deg,#fffdf8,#fbf3e2);margin-bottom:14px}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.ofield{display:block}
+.ofield span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:3px}
+.oin{font-size:15.5px;letter-spacing:0;text-align:start;padding:9px 10px;min-height:46px}
+@media(max-width:480px){.ogrid{grid-template-columns:1fr}}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -71,7 +79,7 @@ var LOGO='data:image/webp;base64,UklGRrIVAABXRUJQVlA4WAoAAAAQAAAAYwAAYQAAQUxQSHg
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 var $=function(i){return document.getElementById(i)};
-var A={token:'',items:[],waMsg:'',tab:'بانتظار التأكيد',q:'',busy:false,timer:0};
+var A={token:'',items:[],waMsg:'',offer:null,draft:{},tab:'بانتظار التأكيد',q:'',busy:false,timer:0};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 var API=window.JM_API||'';
 function call(fn){var a=[].slice.call(arguments,1);
@@ -111,7 +119,7 @@ function logout(){A.token='';store('jm_adm',null);showLock()}
 
 /* ---------- القائمة ---------- */
 function load(quiet){
-  call('adminList',A.token).then(function(r){A.items=r.items;A.waMsg=r.waMsg;draw()})
+  call('adminList',A.token).then(function(r){A.items=r.items;A.waMsg=r.waMsg;A.offer=r.offer;draw()})
   .catch(function(e){if(/الجلسة|انتهت/.test(e.message)){showLock(e.message)}else if(!quiet){alert(e.message)}});
 }
 var TABS=[['بانتظار التأكيد','s0'],['بانتظار الحضور','s1'],['مثبّت','s2'],['ملغي','s3']];
@@ -121,6 +129,7 @@ function draw(){
   var lg=el('img');lg.src=LOGO;lg.alt='';top.appendChild(lg);top.appendChild(el('b','','لوحة الإدارة'));
   var rf=el('button','','تحديث');rf.onclick=function(){load()};var ex=el('button','','خروج');ex.onclick=logout;top.appendChild(rf);top.appendChild(ex);w.appendChild(top);
   var c=el('div','wrap');
+  c.appendChild(offerCard());
   var tb=el('div','tabs');
   TABS.forEach(function(t){var n=A.items.filter(function(x){return x.status===t[0]}).length;var b=el('button','tab'+(n&&t[0]==='بانتظار التأكيد'?' hot':''));b.type='button';b.setAttribute('aria-pressed',A.tab===t[0]);
     b.appendChild(document.createTextNode(TABN[t[0]]));b.appendChild(el('i','',n));b.onclick=function(){A.tab=t[0];draw()};tb.appendChild(b)});
@@ -128,7 +137,7 @@ function draw(){
   var s=el('input','srch');s.type='search';s.placeholder='ابحثي بالاسم أو الرقم أو رقم الحجز';s.value=A.q;s.oninput=function(){A.q=s.value;list.innerHTML='';fill(list)};c.appendChild(s);
   var list=el('div');c.appendChild(list);fill(list);w.appendChild(c);root(w);
   s.value=A.q;
-  clearInterval(A.timer);A.timer=setInterval(function(){if(!document.hidden&&!document.querySelector('.shade'))load(true)},45000);
+  clearInterval(A.timer);A.timer=setInterval(function(){var ae=document.activeElement;if(!document.hidden&&!document.querySelector('.shade')&&!(ae&&ae.classList&&ae.classList.contains('oin')))load(true)},45000);
 }
 function fill(list){
   var q=A.q.trim().toLowerCase(),rows=A.items.filter(function(x){return x.status===A.tab&&(!q||(x.name+' '+x.phone+' '+x.id+' '+x.service).toLowerCase().indexOf(q)>=0)});
@@ -155,6 +164,8 @@ function card(b){
     var w=el('a','btn ok wa','إرسال تأكيد على الواتساب');var L=waLink(b);w.href=L.url;w.target='_blank';w.rel='noopener';
     w.onclick=function(){call('adminMarkSent',A.token,b.id).then(function(r){upd(r)}).catch(function(){})};ac.appendChild(w);
     if(b.waSent)ac.appendChild(el('span','sent','أُرسلت ✓ '+b.waSent));
+    var back=b.pay==='شام كاش'?'بانتظار التأكيد':'بانتظار الحضور';
+    act('تراجع عن التثبيت','ghost',function(x){if(confirm('التراجع عن تثبيت حجز '+b.name+' وإعادته إلى «'+back+'»؟'+(b.waSent?' (سبق أن أُرسلت لها رسالة تأكيد)':'')))setStatus(b,back,x,false,back)});
     act('إلغاء','no',function(x){if(confirm('إلغاء حجز '+b.name+'؟'))setStatus(b,'ملغي',x,false)});
   }else{
     act('استعادة الحجز','ghost',function(x){setStatus(b,b.pay==='شام كاش'?'بانتظار التأكيد':'بانتظار الحضور',x,false)});
@@ -162,9 +173,9 @@ function card(b){
   d.appendChild(ac);return d;
 }
 function upd(it){for(var i=0;i<A.items.length;i++)if(A.items[i].id===it.id)A.items[i]=it;draw()}
-function setStatus(b,st,btn,offerWa){
+function setStatus(b,st,btn,offerWa,goTab){
   btn.disabled=true;var o=btn.textContent;btn.textContent='جارٍ الحفظ…';
-  call('adminSetStatus',A.token,b.id,st).then(function(it){upd(it);if(offerWa)waSheet(it)})
+  call('adminSetStatus',A.token,b.id,st).then(function(it){if(goTab)A.tab=goTab;upd(it);if(offerWa)waSheet(it)})
   .catch(function(e){alert(e.message);btn.disabled=false;btn.textContent=o});
 }
 function sheet(inner){
@@ -195,6 +206,31 @@ function showReceipt(b){
     var x=el('button','btn ghost full','إغلاق');x.onclick=close;s.appendChild(x);
   });
 }
+
+
+/* ---------- المؤقت والعرض ---------- */
+function fmtDT(s){if(!s)return '';var p=s.split('T');return longDate(p[0])+' · '+t12(p[1])}
+function addH(dt,h){return new Date(Date.parse(dt+':00Z')+h*3600000).toISOString().slice(0,16)}
+function offerCard(){
+  var o=A.offer||{state:'off',from:'',to:'',now:''},d=el('div','card ocard');
+  var head=el('div','row1');head.appendChild(el('div','nm','المؤقت والعرض'));
+  head.appendChild(el('span','pill '+({off:'s3',scheduled:'s1',active:'s2',ended:'s3'}[o.state]||'s3'),{off:'متوقف',scheduled:'مجدول',active:'يعمل الآن',ended:'انتهى'}[o.state]||''));d.appendChild(head);
+  d.appendChild(el('div','when',{off:'متوقف: لا يظهر المؤقت ولا الخصم للزبونات.',scheduled:'يبدأ '+fmtDT(o.from)+' وينتهي '+fmtDT(o.to)+'.',active:'يعمل الآن وينتهي '+fmtDT(o.to)+'.',ended:'انتهى في '+fmtDT(o.to)+'. الأسعار الأصلية سارية.'}[o.state]||''));
+  var g=el('div','ogrid'),ins={};
+  function field(txt,key,def){var w=el('label','ofield');w.appendChild(el('span','',txt));var i=el('input','oin');i.type='datetime-local';
+    i.value=A.draft[key]||o[key]||def;i.oninput=function(){A.draft[key]=i.value};ins[key]=i;w.appendChild(i);return w}
+  var now=o.now||'';g.appendChild(field('يبدأ','from',now));g.appendChild(field('ينتهي','to',now?addH(now,48):''));d.appendChild(g);
+  d.appendChild(el('div','hint','اختاري التاريخ والساعة. الأوقات بتوقيت دمشق.'));
+  var ac=el('div','acts');
+  var save=el('button','btn ok','حفظ وتشغيل');save.type='button';save.onclick=function(){setOffer(save,ins.from.value,ins.to.value)};ac.appendChild(save);
+  var n48=el('button','btn ghost','ابدأ الآن لمدة 48 ساعة');n48.type='button';n48.onclick=function(){if(now)setOffer(n48,now,addH(now,48))};ac.appendChild(n48);
+  if(o.state!=='off'){var off=el('button','btn no','إيقاف العرض');off.type='button';off.onclick=function(){if(confirm('إيقاف العرض وإخفاء المؤقت عن الزبونات؟'))clearOffer(off)};ac.appendChild(off)}
+  d.appendChild(ac);return d}
+function setOffer(btn,from,to){
+  if(!from||!to){alert('اختاري وقت البداية ووقت النهاية.');return}
+  btn.disabled=true;var o=btn.textContent;btn.textContent='جارٍ الحفظ…';
+  call('adminSetOffer',A.token,from,to).then(function(r){A.offer=r;A.draft={};draw()}).catch(function(e){alert(e.message);btn.disabled=false;btn.textContent=o})}
+function clearOffer(btn){btn.disabled=true;call('adminClearOffer',A.token).then(function(r){A.offer=r;A.draft={};draw()}).catch(function(e){alert(e.message);btn.disabled=false})}
 
 A.token=store('jm_adm')||'';
 if(A.token)load();else showLock();
