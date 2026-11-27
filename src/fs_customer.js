@@ -44,13 +44,27 @@ function fsDep(s,on){
   var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi,rd=function(n){return s.cur==='$'?Math.round(n):Math.round(n/10)*10};
   var a=rd(lo*P/100),b=hi&&hi>lo?rd(hi*P/100):0;
   return (s.from?'ابتداءً من ':'')+(b>a?a+'–'+b:String(a))+fsCur(s)}
+/* جمع خدمتين: مجموع لكل عملة، ويُجمع النص بـ « + » */
+function fsNum(s,on){var u=on&&s.offer>0;return {lo:u?s.offer:s.price,hi:u?s.offerHi:s.priceHi,from:!!s.from}}
+function fsDepNum(s,on){
+  var a=fsNum(s,on),P=S.setup&&S.setup.pay&&S.setup.pay.depPct;P=(P==null||isNaN(Number(P)))?30:Number(P);
+  if(s.deposit>0)return {lo:s.deposit,hi:0,from:false};
+  if(s.depFull||!(P>0&&P<100))return a;
+  var rd=function(n){return s.cur==='$'?Math.round(n):Math.round(n/10)*10};
+  return {lo:rd(a.lo*P/100),hi:a.hi&&a.hi>a.lo?rd(a.hi*P/100):0,from:a.from}}
+function fsSum(parts,on,fn){var g={};parts.forEach(function(s){var k=fsCur(s),n=fn(s,on),x=g[k]=g[k]||{lo:0,hi:0,from:false};x.lo+=n.lo;x.hi+=(n.hi&&n.hi>n.lo?n.hi:n.lo);x.from=x.from||n.from});return g}
+function fsLabel(g){var keys=Object.keys(g).sort(),multi=keys.length>1;return keys.map(function(k){var x=g[k];return (x.from?'ابتداءً من ':'')+(x.hi>x.lo?x.lo+'–'+x.hi:String(x.lo))+(k==='$'?'$':(multi?' ل.س':''))}).join(' + ')}
+function fsComboPrice(parts,on){return fsLabel(fsSum(parts,on,fsNum))}
+function fsComboDep(parts,on){return fsLabel(fsSum(parts,on,fsDepNum))}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
 function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
 function fsBook(d){
   var phone=normPhone(d.phone),name=String(d.name||'').trim().replace(/\s+/g,' '),note=String(d.note||'').trim(),txn=String(d.txn||'').trim().replace(/\s+/g,' ').slice(0,60);
-  var svc=(S.setup&&S.setup.services||[]).filter(function(x){return x.id===d.serviceId})[0];
+  var ids=(d.serviceIds&&d.serviceIds.length?d.serviceIds:[d.serviceId]),all=(S.setup&&S.setup.services||[]);
+  var parts=ids.map(function(id){return all.filter(function(x){return x.id===id})[0]});
   function bad(m){return Promise.reject(new Error(m))}
-  if(!svc)return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
+  if(parts.length>2||parts.some(function(p){return !p})||(parts.length===2&&parts[0].id===parts[1].id))return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
+  var svc=parts[0],svc2=parts[1]||null;
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
@@ -59,10 +73,10 @@ function fsBook(d){
   if(d.pay==='sham'&&d.receipt.data.length>450000)return bad('حجم الوصل كبير. ارفعي صورة أصغر أو لقطة شاشة.');
   var now=Date.now()+(S.skew||0),on=S.offerEnd>0&&now>=S.offerFrom&&now<S.offerEnd;
   var pend=fsPend(),code=(pend&&pend.phone===phone&&pend.key===d.key)?pend.code:fsCode();
-  var price=fsPrice(svc,on),dep=fsDep(svc,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
-  var rec={id:code,date:d.date,time:d.time,service:svc.name,duration:0,price:price,deposit:dep,pay:d.pay,status:status};
+  var price=fsComboPrice(parts,on),dep=fsComboDep(parts,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
+  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
-  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),date:fsStr(d.date),time:fsStr(d.time),
+  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
   var writes=[{update:{name:fsDoc('bookings/'+phone),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
   if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+phone),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});

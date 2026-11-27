@@ -41,7 +41,7 @@ const adminDb = () => env.authenticatedContext('adm', { email: 'admin@test.local
 const userDb = () => env.authenticatedContext('u1', { email: 'someone@else.com' }).firestore();
 
 const booking = (over = {}) => ({
-  code: 'JM-ABC123', phone: '0933111222', name: 'سارة', note: '', serviceId: 'hydra', serviceName: 'جلسة تنظيف بشرة هايدرافيشل',
+  code: 'JM-ABC123', phone: '0933111222', name: 'سارة', note: '', serviceId: 'hydra', serviceName: 'جلسة تنظيف بشرة هايدرافيشل', serviceId2: '', serviceName2: '',
   date: day(3), time: '11:00', price: '2000', deposit: '600', pay: 'cash', txn: '', status: 'بانتظار الحضور',
   createdAt: serverTimestamp(), reg: '2026-11-27 10:00:00', ...over,
 });
@@ -121,11 +121,18 @@ const bad = {
   'extra field smuggled in (confirmedAt)': () => book(anon(), booking({ confirmedAt: 'x' })),
   'missing required field': () => { const b = booking(); delete b.txn; return book(anon(), b); },
   'price not a string': () => book(anon(), booking({ price: 2000 })),
-  'price too long': () => book(anon(), booking({ price: 'x'.repeat(41) })),
+  'price too long': () => book(anon(), booking({ price: 'x'.repeat(81) })),
+  'second service same as the first': () => book(anon(), booking({ serviceId2: 'hydra', serviceName2: 'جلسة تنظيف بشرة هايدرافيشل' })),
+  'second service unknown': () => book(anon(), booking({ serviceId2: 'nope', serviceName2: 'x' })),
+  'second service unavailable': () => book(anon(), booking({ serviceId2: 'hidden', serviceName2: 'مخفية' })),
+  'second service name mismatch': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: 'غير القص' })),
+  'second name without second id': () => book(anon(), booking({ serviceId2: '', serviceName2: 'قص' })),
+  'second id without second name': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: '' })),
   'code malformed': () => book(anon(), booking({ code: 'hello' })),
 };
 for (const [name, fn] of Object.entries(bad)) { await reset(); await t('refused: ' + name, assertFails(fn())); }
 
+await t('accepted: two different services in one booking', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', price: '2000 ل.س + 30$', deposit: '600' }))); })());
 await t('accepted: today as the date', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(0), time: '19:30' }))); })());
 await t('accepted: first slot 09:30', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ time: '09:30' }))); })());
 

@@ -225,6 +225,13 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
 .dep b{display:block;font:700 28px/1.25 Cairo,sans-serif;color:var(--brown);margin:1px 0;font-variant-numeric:tabular-nums}
 .dep .rest{margin-top:2px;font-size:14px;color:var(--brown2)}
 body.cat #offer,body.cat #s2,body.cat #s3,body.cat #s4,body.cat #bar{display:none!important}
+.selbar{margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--bronze);border-radius:14px;background:#fbf3e6}
+.selbar h4{margin:0 0 6px;font:700 15px Cairo,sans-serif;color:var(--bronze-d)}
+.selbar .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.selbar .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:3px 6px 3px 12px;font-size:14px}
+.selbar .chip button{border:0;background:#efe4d0;border-radius:50%;width:22px;height:22px;line-height:20px;cursor:pointer;color:var(--brown)}
+.selbar .tot{font-weight:700;margin:4px 0}
+.selbar .go2{margin-top:8px;width:100%}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -244,7 +251,7 @@ body.cat #s1 h2 .n{display:none}
   </div>
 
   <main id="flow">
-    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعار العرض. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p></section>
+    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><div id="selbar" class="selbar" style="display:none"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعار العرض. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p></section>
 
     <section id="s2" class="off"><h2><span class="n">2</span>اختاري الموعد</h2>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
@@ -348,13 +355,27 @@ function fsDep(s,on){
   var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi,rd=function(n){return s.cur==='$'?Math.round(n):Math.round(n/10)*10};
   var a=rd(lo*P/100),b=hi&&hi>lo?rd(hi*P/100):0;
   return (s.from?'ابتداءً من ':'')+(b>a?a+'–'+b:String(a))+fsCur(s)}
+/* جمع خدمتين: مجموع لكل عملة، ويُجمع النص بـ « + » */
+function fsNum(s,on){var u=on&&s.offer>0;return {lo:u?s.offer:s.price,hi:u?s.offerHi:s.priceHi,from:!!s.from}}
+function fsDepNum(s,on){
+  var a=fsNum(s,on),P=S.setup&&S.setup.pay&&S.setup.pay.depPct;P=(P==null||isNaN(Number(P)))?30:Number(P);
+  if(s.deposit>0)return {lo:s.deposit,hi:0,from:false};
+  if(s.depFull||!(P>0&&P<100))return a;
+  var rd=function(n){return s.cur==='$'?Math.round(n):Math.round(n/10)*10};
+  return {lo:rd(a.lo*P/100),hi:a.hi&&a.hi>a.lo?rd(a.hi*P/100):0,from:a.from}}
+function fsSum(parts,on,fn){var g={};parts.forEach(function(s){var k=fsCur(s),n=fn(s,on),x=g[k]=g[k]||{lo:0,hi:0,from:false};x.lo+=n.lo;x.hi+=(n.hi&&n.hi>n.lo?n.hi:n.lo);x.from=x.from||n.from});return g}
+function fsLabel(g){var keys=Object.keys(g).sort(),multi=keys.length>1;return keys.map(function(k){var x=g[k];return (x.from?'ابتداءً من ':'')+(x.hi>x.lo?x.lo+'–'+x.hi:String(x.lo))+(k==='$'?'$':(multi?' ل.س':''))}).join(' + ')}
+function fsComboPrice(parts,on){return fsLabel(fsSum(parts,on,fsNum))}
+function fsComboDep(parts,on){return fsLabel(fsSum(parts,on,fsDepNum))}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
 function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
 function fsBook(d){
   var phone=normPhone(d.phone),name=String(d.name||'').trim().replace(/\s+/g,' '),note=String(d.note||'').trim(),txn=String(d.txn||'').trim().replace(/\s+/g,' ').slice(0,60);
-  var svc=(S.setup&&S.setup.services||[]).filter(function(x){return x.id===d.serviceId})[0];
+  var ids=(d.serviceIds&&d.serviceIds.length?d.serviceIds:[d.serviceId]),all=(S.setup&&S.setup.services||[]);
+  var parts=ids.map(function(id){return all.filter(function(x){return x.id===id})[0]});
   function bad(m){return Promise.reject(new Error(m))}
-  if(!svc)return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
+  if(parts.length>2||parts.some(function(p){return !p})||(parts.length===2&&parts[0].id===parts[1].id))return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
+  var svc=parts[0],svc2=parts[1]||null;
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
@@ -363,10 +384,10 @@ function fsBook(d){
   if(d.pay==='sham'&&d.receipt.data.length>450000)return bad('حجم الوصل كبير. ارفعي صورة أصغر أو لقطة شاشة.');
   var now=Date.now()+(S.skew||0),on=S.offerEnd>0&&now>=S.offerFrom&&now<S.offerEnd;
   var pend=fsPend(),code=(pend&&pend.phone===phone&&pend.key===d.key)?pend.code:fsCode();
-  var price=fsPrice(svc,on),dep=fsDep(svc,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
-  var rec={id:code,date:d.date,time:d.time,service:svc.name,duration:0,price:price,deposit:dep,pay:d.pay,status:status};
+  var price=fsComboPrice(parts,on),dep=fsComboDep(parts,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
+  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
-  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),date:fsStr(d.date),time:fsStr(d.time),
+  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
   var writes=[{update:{name:fsDoc('bookings/'+phone),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
   if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+phone),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});
@@ -423,6 +444,21 @@ function renderCats(){
     b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+iconFor(c)+'</svg>';b.appendChild(el('span','',c));
     b.onclick=function(){S.cat=c;renderCats();renderServices()};box.appendChild(b)});
 }
+var MULTI=!!FS;S.sel=[];
+function isSel(s){if(MULTI){for(var i=0;i<S.sel.length;i++)if(S.sel[i].id===s.id)return true;return false}return !!(S.service&&S.service.id===s.id)}
+function grpKey(s){var p=s.name.split(' | ');return p.length>1?p[0]:null}
+function makeCombo(l){if(l.length===1)return l[0];
+  return {combo:true,parts:l,id:l.map(function(x){return x.id}).join('+'),name:l.map(function(x){return x.name}).join(' + '),category:l[0].category,
+    duration:l.reduce(function(a,x){return a+(x.duration||0)},0),price:0,offer:0,priceHi:0,offerHi:0,from:false,cur:'',deposit:0,depFull:false}}
+function selHint(m){var e=$('e1');e.innerHTML='';if(!m)return;var d=el('div','msg',m);e.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove()},4000)}
+function renderSelbar(){
+  var b=$('selbar');if(!MULTI||!S.sel.length||!S.bookOpen){b.style.display='none';return}
+  b.style.display='';b.innerHTML='';b.appendChild(el('h4','','الخدمات المختارة ('+S.sel.length+' من 2)'));
+  var ch=el('div','chips');S.sel.forEach(function(x){var c=el('span','chip',x.name),r=el('button','','✕');r.type='button';r.setAttribute('aria-label','إزالة');r.onclick=function(){chooseService(x)};c.appendChild(r);ch.appendChild(c)});b.appendChild(ch);
+  b.appendChild(el('div','tot','المجموع: '+withCur(priceNow(S.service))));
+  if(S.sel.length===1)b.appendChild(el('div','hint','يمكنكِ إضافة خدمة ثانية من أي تصنيف، أو متابعة الحجز بهذه الخدمة.'));
+  var g=el('button','btn ok go2','متابعة: اختيار الموعد');g.type='button';
+  g.onclick=function(){$('s1').classList.add('done');$('s2').classList.remove('off');$('s2').scrollIntoView({behavior:'smooth',block:'start'})};b.appendChild(g)}
 function renderServices(){
   var box=$('services');box.innerHTML='';box.className='svcs'+(offOn()?' offon':'');
   var list=S.setup.services.filter(function(s){return s.category===S.cat});
@@ -433,15 +469,15 @@ function renderServices(){
     if(g){
       if(seen[g])return;seen[g]=1;
       var opts=list.filter(function(x){return x.name.split(' | ')[0]===g});
-      var card=el('div','svc grp'+(S.service&&opts.indexOf(S.service)>=0?' sel':''));
+      var card=el('div','svc grp'+(opts.some(isSel)?' sel':''));
       var gh=el('div','gh');gh.appendChild(el('b','',g));if(opts[0].note)gh.appendChild(el('small','',opts[0].note));card.appendChild(gh);
       var ow=el('div','opts');
-      opts.forEach(function(o){var b=el('button','opt');b.type='button';b.setAttribute('aria-pressed',!!(S.service&&S.service.id===o.id));b.dataset.id=o.id;
+      opts.forEach(function(o){var b=el('button','opt');b.type='button';b.setAttribute('aria-pressed',isSel(o));b.dataset.id=o.id;
         var f=flag(o);if(f)b.appendChild(f);
         b.appendChild(el('em','',o.name.split(' | ')[1]));b.appendChild(priceBox(o));
         b.onclick=function(){chooseService(o)};ow.appendChild(b)});
       card.appendChild(ow);box.appendChild(card);return}
-    var c=el('div','svc');c.setAttribute('role','button');c.tabIndex=0;c.dataset.id=s.id;c.setAttribute('aria-pressed',!!(S.service&&S.service.id===s.id));
+    var c=el('div','svc');c.setAttribute('role','button');c.tabIndex=0;c.dataset.id=s.id;c.setAttribute('aria-pressed',isSel(s));
     var m=el('div','main');m.appendChild(el('b','',s.name));if(s.note)m.appendChild(el('small','',s.note));
     var st=el('div','stub');var f2=flag(s);if(f2)st.appendChild(f2);st.appendChild(priceBox(s));
     c.appendChild(m);c.appendChild(st);
@@ -450,6 +486,17 @@ function renderServices(){
 }
 function chooseService(s){
   if(!S.bookOpen)return;
+  if(MULTI){
+    var at=-1,i;for(i=0;i<S.sel.length;i++)if(S.sel[i].id===s.id)at=i;
+    if(at>=0)S.sel.splice(at,1);
+    else{var g=grpKey(s);if(g)for(i=0;i<S.sel.length;i++)if(grpKey(S.sel[i])===g){S.sel.splice(i,1);break}
+      if(S.sel.length>=2){selHint('يمكنكِ اختيار خدمتين كحدٍّ أقصى. أزيلي واحدة لاختيار غيرها.');return}
+      S.sel.push(s)}
+    S.service=S.sel.length?makeCombo(S.sel):null;S.time='';renderServices();renderSelbar();scheduleSave();
+    if(!S.service){['s2','s3','s4'].forEach(function(x){$(x).classList.add('off')});$('s1').classList.remove('done');update();return}
+    $('s2').classList.remove('off');if(S.date)loadTimes();update();
+    if(S.sel.length===2){$('s1').classList.add('done');setTimeout(function(){$('s2').scrollIntoView({behavior:'smooth',block:'start'})},320)}
+    return}
   S.service=s;S.time='';renderServices();scheduleSave();
   $('s1').classList.add('done');$('s2').classList.remove('off');
   if(S.date)loadTimes();
@@ -501,6 +548,7 @@ function loadTimes(){
 function normPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[\s()+.\-]/g,'').replace(/^00/,'');
   if(p.indexOf('963')===0)p='0'+p.slice(3);if(/^9\d{8}$/.test(p))p='0'+p;return /^09\d{8}$/.test(p)?p:''}
 function priceNow(s){
+  if(s.combo)return fsComboPrice(s.parts,S.offerActive);
   var on=S.offerActive&&s.offer>0;
   return (s.from?'ابتداءً من ':'')+(on?rng(s.offer,s.offerHi):rng(s.price,s.priceHi));
 }
@@ -510,6 +558,12 @@ function roundDep(n,s){return s.cur==='$'?Math.round(n):Math.round(n/10)*10}
 function exactFull(s){var on=S.offerActive&&s.offer>0;if(s.from)return 0;var lo=on?s.offer:s.price,hi=on?s.offerHi:s.priceHi;return hi&&hi>lo?0:lo}
 /* نفس قاعدة الخادم: مبلغ مخصّص، أو «كامل»، أو النسبة العامة من السعر بعد العرض */
 function depositInfo(s){
+  if(s.combo){
+    var on=S.offerActive,gp=fsSum(s.parts,on,fsNum),gd=fsSum(s.parts,on,fsDepNum),keys=Object.keys(gd),one=keys.length===1,k=keys[0],cu=one?(k==='$'?'$':'ل.س'):'';
+    var pl=fsLabel(gp),dl=fsLabel(gd),exact=one&&!gp[k].from&&gp[k].hi<=gp[k].lo&&!gd[k].from&&gd[k].hi<=gd[k].lo,rest=exact?gp[k].lo-gd[k].lo:0;
+    var P=(S.setup&&S.setup.pay&&S.setup.pay.depPct);P=(P==null||isNaN(Number(P)))?30:Number(P);
+    var cust=s.parts.some(function(x){return x.deposit>0}),pct=(!cust&&P>0&&P<100&&!s.parts.some(function(x){return x.depFull}))?P:0;
+    return {amt:dl,custom:dl!==pl,rest:rest>0?rest:0,cur:cu,pct:pct}}
   var full=exactFull(s),dep=s.deposit||0,P=(S.setup&&S.setup.pay&&S.setup.pay.depPct);P=(P==null||isNaN(Number(P)))?30:Number(P);
   var on=S.offerActive&&s.offer>0,lo=on?s.offer:s.price,hi=on?s.offerHi:s.priceHi,c=curOf(s);
   if(dep>0&&!(full&&dep>=full))return {amt:fmt(dep),custom:true,rest:full?full-dep:0,cur:c,pct:0};
@@ -617,7 +671,7 @@ function scheduleSave(){clearTimeout(dt);dt=setTimeout(saveDraft,350)}
 function saveDraft(){
   try{
     if(S.existing||S.doneFlag||!S.service)return;
-    localStorage.setItem(DK,JSON.stringify({sid:S.service.id,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,
+    localStorage.setItem(DK,JSON.stringify({sid:S.service.id,sids:MULTI?S.sel.map(function(x){return x.id}):null,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,
       pay:S.pay,txn:$('txn').value,key:S.key,ts:Date.now()}));
   }catch(e){}
 }
@@ -626,8 +680,10 @@ function restoreDraft(){
   var d=null;try{d=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}
   if(!d||!d.ts||Date.now()-d.ts>7*86400000)return false;
   var svc=S.setup.services.filter(function(x){return x.id===d.sid})[0];
+  if(MULTI&&d.sids&&d.sids.length){var l=d.sids.map(function(id){return S.setup.services.filter(function(x){return x.id===id})[0]}).filter(Boolean);if(l.length){S.sel=l.slice(0,2);svc=makeCombo(S.sel)}else svc=null}
+  else if(MULTI&&svc)S.sel=[svc];
   if(!svc)return false;
-  S.service=svc;S.cat=svc.category;renderCats();renderServices();$('s1').classList.add('done');$('s2').classList.remove('off');
+  S.service=svc;S.cat=(svc.parts?svc.parts[0]:svc).category;renderCats();renderServices();renderSelbar();$('s1').classList.add('done');$('s2').classList.remove('off');
   if(d.date&&d.date>=S.setup.today&&d.date<=S.setup.lastDate){
     S.date=d.date;var p=parts(d.date);S.cm={y:p.y,m:p.m};$('picked').textContent=longDate(d.date);drawCal();
     if(d.time){S.time=d.time;$('s3').classList.remove('off');$('s4').classList.remove('off')}
@@ -645,7 +701,7 @@ $('clrDraft').onclick=function(){clearDraft();location.reload()};
 
 $('go').onclick=function(){
   if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
-  var req=call('bookAppointment',{serviceId:S.service.id,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
+  var req=call('bookAppointment',{serviceId:S.sel.length?S.sel[0].id:S.service.id,serviceIds:MULTI?S.sel.map(function(x){return x.id}):null,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
       pay:S.pay,txn:$('txn').value,receipt:S.pay==='sham'&&S.receipt?{name:S.receipt.name,mime:S.receipt.mime,data:S.receipt.data}:null});
   req.then(function(r){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
@@ -674,7 +730,7 @@ function buildRing(){
 function setOffer(s,nowSrv){
   S.offerFrom=s.offerFrom||0;S.offerEnd=s.offerEnd||0;S.offerTotal=Math.max(1,S.offerEnd-S.offerFrom);
   S.offerActive=S.offerEnd>0&&nowSrv>=S.offerFrom&&nowSrv<S.offerEnd;setBookOpen(S.offerEnd>0&&nowSrv>=S.offerFrom)}
-function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعار العرض';if(!S.bookOpen&&S.service){S.service=null}}
+function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعار العرض';if(!S.bookOpen&&S.service){S.service=null;S.sel=[]}}
 function initOffer(){
   var offs=S.setup.services.filter(function(s){return s.offer>0&&s.price>0});
   if(!offs.length||!S.offerEnd){$('offer').style.display='none';S.offerActive=false;return}
@@ -707,10 +763,11 @@ function boot(s,t){
   initOffer();if($('offer').style.display!=='none'){tick();if(!S.tk)S.tk=setInterval(tick,1000)}
   renderCats();renderServices();renderDates();renderPay();restoreDraft();update();booted=true}
 function refresh(s){
-  var keep=S.service&&S.service.id;
+  var keep=S.service&&S.service.id,keepSel=MULTI?S.sel.map(function(x){return x.id}):null;
   S.setup=s;S.skew=s.now-Date.now();setOffer(s,s.now);
   S.cats=[];s.services.forEach(function(x){if(S.cats.indexOf(x.category)<0)S.cats.push(x.category)});if(S.cats.indexOf(S.cat)<0)S.cat=S.cats[0];
-  if(keep)S.service=s.services.filter(function(x){return x.id===keep})[0]||null;
+  if(MULTI){S.sel=keepSel.map(function(id){return s.services.filter(function(x){return x.id===id})[0]}).filter(Boolean);S.service=S.sel.length?makeCombo(S.sel):null}
+  else if(keep)S.service=s.services.filter(function(x){return x.id===keep})[0]||null;
   initOffer();if(S.offerEnd){tick();if(!S.tk)S.tk=setInterval(tick,1000)}renderCats();renderServices();renderPay();update()}
 var SK='jm_setup_v1',cs=null;try{cs=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
 if(API&&cs&&cs.s&&cs.t&&Date.now()-cs.t<3*86400000)boot(cs.s,cs.t);

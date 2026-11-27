@@ -2,3 +2,7 @@ firebase/node_modules/
 firebase/dist-test/
 firebase/*.log
 firebase/firestore.rules
+dist-site/
+dist-prod/
+dist-chk/
+firebase/dist-site/

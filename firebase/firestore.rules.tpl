@@ -19,7 +19,7 @@ service cloud.firestore {
 
     function bookingFields() {
       return ['code', 'phone', 'name', 'note', 'serviceId', 'serviceName', 'date', 'time', 'price', 'deposit',
-              'pay', 'txn', 'status', 'createdAt', 'reg'];
+              'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2'];
     }
 
     // الحجز المقبول من الزبونة (يُكتب كاملاً: إنشاء، أو إعادة حجز فوق حجز ملغي)
@@ -36,8 +36,15 @@ service cloud.firestore {
         && d.serviceId is string && c.services.keys().hasAny([d.serviceId])
         && c.services[d.serviceId].available == true
         && d.serviceName == c.services[d.serviceId].name
-        && d.price is string && d.price.size() >= 1 && d.price.size() <= 40
-        && d.deposit is string && d.deposit.size() <= 40
+        && d.serviceId2 is string && d.serviceName2 is string
+        && (d.serviceId2 == ''
+              ? d.serviceName2 == ''
+              : (d.serviceId2 != d.serviceId
+                 && c.services.keys().hasAny([d.serviceId2])
+                 && c.services[d.serviceId2].available == true
+                 && d.serviceName2 == c.services[d.serviceId2].name))
+        && d.price is string && d.price.size() >= 1 && d.price.size() <= 80
+        && d.deposit is string && d.deposit.size() <= 80
         && d.pay in ['cash', 'sham']
         && d.status == (d.pay == 'sham' ? 'بانتظار التأكيد' : 'بانتظار الحضور')
         && d.txn is string && d.txn.size() <= 60
