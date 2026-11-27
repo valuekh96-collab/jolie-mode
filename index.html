@@ -315,8 +315,9 @@ var ICON={
  hair:'<path d="M9 4c4 3-4 6 0 10s-4 7 0 12"/><path d="M16 3c4 3-4 6 0 10s-4 7 0 13"/><path d="M23 4c4 3-4 6 0 10s-4 7 0 12"/>',
  treat:'<path d="M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z"/><path d="M12 20a4.5 4.5 0 0 0 3.5 4"/>',
  makeup:'<path d="M11 27V15h10v12z"/><path d="M12.5 15v-5.5l7-5.5v11"/><path d="M11 21h10"/>',
- nails:'<path d="M10 28V14a6 6 0 0 1 12 0v14z"/><path d="M13.5 12c.3-2 1.4-3.3 3-3.6"/><path d="M10 22h12"/>'};
-function iconFor(cat){return /معالج/.test(cat)?ICON.treat:/ميك|مكياج/.test(cat)?ICON.makeup:/ظافر/.test(cat)?ICON.nails:ICON.hair}
+ nails:'<path d="M10 28V14a6 6 0 0 1 12 0v14z"/><path d="M13.5 12c.3-2 1.4-3.3 3-3.6"/><path d="M10 22h12"/>',
+ skin:'<circle cx="16" cy="16" r="9"/><path d="M12 14.5h.01M20 14.5h.01"/><path d="M12 19c2.2 2.4 5.8 2.4 8 0"/><path d="M16 3v3M27 8l-2 2M5 8l2 2"/>'};
+function iconFor(cat){return /بشر/.test(cat)?ICON.skin:/معالج/.test(cat)?ICON.treat:/ميك|مكياج/.test(cat)?ICON.makeup:/ظافر/.test(cat)?ICON.nails:ICON.hair}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 function rng(a,b){return b&&b>a?fmt(a)+'–'+fmt(b):fmt(a)}
 function pct(s){return s.offer>0&&s.price>0?Math.round((1-s.offer/s.price)*100):0}
@@ -325,7 +326,7 @@ function priceBox(s){
   if(s.from)d.appendChild(el('em','fr','ابتداءً من'));
   if(on)d.appendChild(el('s','',rng(s.price,s.priceHi)));
   d.appendChild(el('strong','',on?rng(s.offer,s.offerHi):rng(s.price,s.priceHi)));
-  d.appendChild(el('span','cur','ل.س'));return d}
+  d.appendChild(el('span','cur',curOf(s)));return d}
 function flag(s){var p=pct(s);return S.offerActive&&p>0?el('span','flag','−'+p+'%'):null}
 function renderCats(){
   var box=$('cats');box.innerHTML='';
@@ -413,17 +414,24 @@ function priceNow(s){
   var on=S.offerActive&&s.offer>0;
   return (s.from?'ابتداءً من ':'')+(on?rng(s.offer,s.offerHi):rng(s.price,s.priceHi));
 }
+function curOf(s){return s.cur==='$'?'$':'ل.س'}
+function withCur(label){label=String(label==null?'':label);return /\$$/.test(label)?label.replace(/\$$/,' $'):label+' ل.س'}
+function roundDep(n,s){return s.cur==='$'?Math.round(n):Math.round(n/10)*10}
 function exactFull(s){var on=S.offerActive&&s.offer>0;if(s.from)return 0;var lo=on?s.offer:s.price,hi=on?s.offerHi:s.priceHi;return hi&&hi>lo?0:lo}
+/* نفس قاعدة الخادم: مبلغ مخصّص، أو «كامل»، أو النسبة العامة من السعر بعد العرض */
 function depositInfo(s){
-  var full=exactFull(s),dep=s.deposit||0;
-  if(dep>0&&!(full&&dep>=full))return {amt:fmt(dep),custom:true,rest:full?full-dep:0};
-  return {amt:priceNow(s),custom:false,rest:0}}
+  var full=exactFull(s),dep=s.deposit||0,P=(S.setup&&S.setup.pay&&S.setup.pay.depPct);P=(P==null||isNaN(Number(P)))?30:Number(P);
+  var on=S.offerActive&&s.offer>0,lo=on?s.offer:s.price,hi=on?s.offerHi:s.priceHi,c=curOf(s);
+  if(dep>0&&!(full&&dep>=full))return {amt:fmt(dep),custom:true,rest:full?full-dep:0,cur:c,pct:0};
+  if(s.depFull||!(P>0&&P<100))return {amt:priceNow(s),custom:false,rest:0,cur:c,pct:0};
+  var a=roundDep(lo*P/100,s),b=hi&&hi>lo?roundDep(hi*P/100,s):0;
+  return {amt:(s.from?'ابتداءً من ':'')+(b>a?fmt(a)+'–'+fmt(b):fmt(a)),custom:true,rest:(full&&!b)?full-a:0,cur:c,pct:P}}
 function renderDep(){
   var b=$('depcard');if(!S.service){b.style.display='none';return}
   var d=depositInfo(S.service);b.style.display='';b.innerHTML='';
-  b.appendChild(el('small','',d.custom?'دفعة التثبيت المطلوبة لتأكيد الحجز':'دفعة التثبيت: كامل مبلغ الخدمة'));
-  b.appendChild(el('b','',d.amt+' ل.س'));
-  if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' ل.س تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
+  b.appendChild(el('small','',d.custom?'دفعة التثبيت المطلوبة لتأكيد الحجز'+(d.pct?' ('+d.pct+'%)':''):'دفعة التثبيت: كامل مبلغ الخدمة'));
+  b.appendChild(el('b','',d.amt+' '+d.cur));
+  if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' '+d.cur+' تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
 function update(){
   var edit=S.mode==='edit',ph=normPhone($('phone').value);
   var payOk=edit||S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
@@ -435,7 +443,7 @@ function update(){
   else if(S.service&&S.date&&S.time&&!S.pay)txt='اختاري طريقة الدفع لإكمال الطلب';
   else if(S.pay==='sham'&&!S.receipt&&S.service&&S.date&&S.time)txt='ارفعي صورة وصل الدفع لإرسال الطلب';
   $('sum').textContent=txt;
-  $('amt').textContent=S.service?depositInfo(S.service).amt+' ل.س':'';renderDep();
+  $('amt').textContent=S.service?depositInfo(S.service).amt+' '+depositInfo(S.service).cur:'';renderDep();
 }
 function showErr(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
 function applyMode(){
@@ -568,7 +576,7 @@ $('go').onclick=function(){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
     $('dtitle').textContent=edit?'تم تعديل الموعد':(S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك');
     $('dnote').textContent=edit?'حفظنا التعديل. بانتظاركِ في جولي مود 🤍':(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍');
-    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=r.price+' ل.س';$('r-dp').textContent=(r.deposit||r.price)+' ل.س';
+    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.deposit||r.price);
     $('r-m').textContent=edit?'—':(S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ');
     S.doneFlag=true;clearDraft();
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})

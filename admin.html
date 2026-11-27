@@ -80,6 +80,7 @@ var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 var MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 var $=function(i){return document.getElementById(i)};
 var A={token:'',items:[],waMsg:'',offer:null,draft:{},tab:'بانتظار التأكيد',q:'',busy:false,timer:0};
+function withCur(label){label=String(label==null?'':label);return /\$$/.test(label)?label.replace(/\$$/,' $'):label+' ل.س'}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 var API=window.JM_API||'';
 function call(fn){var a=[].slice.call(arguments,1);
@@ -149,10 +150,10 @@ function card(b){
   var r1=el('div','row1');r1.appendChild(el('div','nm',b.name));
   var sc={'بانتظار التأكيد':'s0','بانتظار الحضور':'s1','مثبّت':'s2','ملغي':'s3'}[b.status]||'s1';
   r1.appendChild(el('span','pill '+sc,b.status));d.appendChild(r1);
-  d.appendChild(el('div','svc',b.service+' · '+b.price+' ل.س'));
+  d.appendChild(el('div','svc',b.service+' · '+withCur(b.price)));
   d.appendChild(el('div','when',longDate(b.date)+' · '+t12(b.time)));
   var m=el('div','meta'),a=el('a','',b.phone);a.href='tel:'+b.phone;m.appendChild(a);
-  m.appendChild(el('span','chip',b.pay||'—'));if(b.deposit)m.appendChild(el('span','','دفعة التثبيت: '+b.deposit+' ل.س'));if(b.txn)m.appendChild(el('span','','حوالة: '+b.txn));m.appendChild(el('span','',b.id));d.appendChild(m);
+  m.appendChild(el('span','chip',b.pay||'—'));if(b.deposit)m.appendChild(el('span','','دفعة التثبيت: '+withCur(b.deposit)));if(b.txn)m.appendChild(el('span','','حوالة: '+b.txn));m.appendChild(el('span','',b.id));d.appendChild(m);
   if(b.note)d.appendChild(el('div','nt',b.note));
   var ac=el('div','acts');
   function act(txt,cls,fn){var x=el('button','btn '+cls,txt);x.type='button';x.onclick=function(){fn(x)};ac.appendChild(x);return x}
@@ -195,7 +196,7 @@ function waSheet(b){
 function showReceipt(b){
   sheet(function(s,close){
     s.appendChild(el('h3','','وصل الدفع · '+b.name));
-    var info=el('div','','الحوالة: '+(b.txn||'—')+' · '+b.price+' ل.س');info.style.color='var(--muted)';s.appendChild(info);
+    var info=el('div','','الحوالة: '+(b.txn||'—')+' · '+withCur(b.price));info.style.color='var(--muted)';s.appendChild(info);
     var box=el('div','','جارٍ التحميل…');box.style.textAlign='center';box.style.padding='24px';s.appendChild(box);
     call('adminReceipt',A.token,b.id).then(function(r){
       box.innerHTML='';
