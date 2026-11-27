@@ -34,7 +34,7 @@ const fromLocal = (s) => {
 
 function item(d, docId) {
   return {
-    id: d.code, _doc: docId || d.code, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time,
+    id: d.code, _doc: docId || d.code, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time, date2: d.date2 || '', time2: d.time2 || '', service1: d.serviceName, service2: d.serviceId2 ? d.serviceName2 : '',
     service: d.serviceName + (d.serviceId2 ? ' + ' + d.serviceName2 : ''), price: d.price,
     status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham', waSent: d.waSent || '',
     remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '',

@@ -41,7 +41,7 @@ const adminDb = () => env.authenticatedContext('adm', { email: 'admin@test.local
 const userDb = () => env.authenticatedContext('u1', { email: 'someone@else.com' }).firestore();
 
 const booking = (over = {}) => ({
-  code: 'JM-ABC123', phone: '0933111222', name: 'سارة', note: '', serviceId: 'hydra', serviceName: 'جلسة تنظيف بشرة هايدرافيشل', serviceId2: '', serviceName2: '',
+  code: 'JM-ABC123', phone: '0933111222', name: 'سارة', note: '', serviceId: 'hydra', serviceName: 'جلسة تنظيف بشرة هايدرافيشل', serviceId2: '', serviceName2: '', date2: '', time2: '',
   date: day(3), time: '11:00', price: '2000', deposit: '600', pay: 'cash', payChoice: 'min', payAmount: '', txn: '', status: 'بانتظار الحضور',
   createdAt: serverTimestamp(), reg: '2026-11-27 10:00:00', ...over,
 });
@@ -142,6 +142,11 @@ const bad = {
   'sham full with the wrong amount': () => book(anon(), sham({ payChoice: 'full', payAmount: '1999' }), receipt()),
   'invalid pay choice': () => book(anon(), sham({ payChoice: 'half' }), receipt()),
   'sham with an empty pay amount': () => book(anon(), sham({ payChoice: 'custom', payAmount: '' }), receipt()),
+  'date2 without a second service': () => book(anon(), booking({ date2: day(4), time2: '10:00' })),
+  'time2 without date2': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', time2: '10:00' })),
+  'date2 in the past': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', date2: day(-2), time2: '10:00' })),
+  'time2 outside working hours': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', date2: day(4), time2: '21:00' })),
+  'date2 malformed': () => book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', date2: '2026/12/09', time2: '10:00' })),
   'code malformed': () => book(anon(), booking({ code: 'hello' })),
 };
 for (const [name, fn] of Object.entries(bad)) { await reset(); await t('refused: ' + name, assertFails(fn())); }
@@ -149,6 +154,7 @@ for (const [name, fn] of Object.entries(bad)) { await reset(); await t('refused:
 await t('accepted: two different services in one booking', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', price: '2000 ل.س + 30$', deposit: '600' }))); })());
 await t('accepted: sham paying the full amount', (async () => { await reset(); await assertSucceeds(book(anon(), sham({ payChoice: 'full', payAmount: '2000' }), receipt())); })());
 await t('accepted: sham paying a custom amount above the deposit', (async () => { await reset(); await assertSucceeds(book(anon(), sham({ payChoice: 'custom', payAmount: '1200' }), receipt())); })());
+await t('accepted: two services on two different days', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', date2: day(5), time2: '15:30', price: '2000 + 750' }))); })());
 await t('accepted: today as the date', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(0), time: '19:30' }))); })());
 await t('accepted: first slot 09:30', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ time: '09:30' }))); })());
 

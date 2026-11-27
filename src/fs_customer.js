@@ -69,6 +69,8 @@ function fsBook(d){
   function bad(m){return Promise.reject(new Error(m))}
   if(parts.length>2||parts.some(function(p){return !p})||(parts.length===2&&parts[0].id===parts[1].id))return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
   var svc=parts[0],svc2=parts[1]||null;
+  var date2=svc2&&d.date2?String(d.date2):'',time2=svc2&&d.date2?String(d.time2||''):'';
+  if(date2&&(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(date2)||!/^[0-9]{2}:(00|30)$/.test(time2)))return bad('اختاري موعد الخدمة الثانية.');
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
@@ -86,9 +88,9 @@ function fsBook(d){
       if(!ei||isNaN(n)||n<ei.min||(ei.tot!=null&&n>ei.tot))return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei&&ei.tot!=null?' ولا يزيد عن '+ei.tot:'')+'.');
       if(ei.tot!=null&&n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(ei.tot!=null&&n===ei.min){choice='min';payAmount=dep}else{choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}
     else if(ei&&ei.tot==null){choice='custom';payAmount=String(ei.min)+(ei.k==='$'?'$':'')}}   /* خدمة بسعر غير ثابت: العربون هو الحد الأدنى كرقم */
-  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
+  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),date2:date2,time2:time2,duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
-  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
+  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date2:fsStr(date2),time2:fsStr(time2),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),payChoice:fsStr(choice),payAmount:fsStr(payAmount),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
   var writes=[{update:{name:fsDoc('bookings/'+code),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]},
     {update:{name:fsDoc('active/'+phone),fields:{code:fsStr(code)}}}];   // قفل «حجز واحد لكل رقم»

@@ -20,7 +20,7 @@ service cloud.firestore {
 
     function bookingFields() {
       return ['code', 'phone', 'name', 'note', 'serviceId', 'serviceName', 'date', 'time', 'price', 'deposit',
-              'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2', 'payChoice', 'payAmount'];
+              'pay', 'txn', 'status', 'createdAt', 'reg', 'serviceId2', 'serviceName2', 'payChoice', 'payAmount', 'date2', 'time2'];
     }
 
     // الحجز المقبول من الزبونة: إنشاء فقط، ويلزمه قفل الهاتف في العملية نفسها
@@ -62,6 +62,13 @@ service cloud.firestore {
         && d.date is string && d.date.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
         && d.date >= todayStr()
         && d.time is string && d.time.matches('^[0-9]{2}:(00|30)$') && d.time >= '09:30' && d.time <= '19:30'
+        // موعد منفصل للخدمة الثانية (اختياري): يلزمه خدمة ثانية، وتاريخ لم يمضِ، وساعة ضمن الدوام
+        && d.date2 is string && d.time2 is string
+        && (d.date2 == ''
+              ? d.time2 == ''
+              : (d.serviceId2 != ''
+                 && d.date2.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') && d.date2 >= todayStr()
+                 && d.time2.matches('^[0-9]{2}:(00|30)$') && d.time2 >= '09:30' && d.time2 <= '19:30'))
         // الحجز مفتوح فقط بعد انطلاق العرض (يطابق ما تفرضه الصفحة)
         && c.offerFrom is number && c.offerFrom > 0 && c.offerFrom <= request.time.toMillis()
         // الوصل: شام كاش يلزمه وصل يُكتب في العملية نفسها، والحضور لا وصل له
