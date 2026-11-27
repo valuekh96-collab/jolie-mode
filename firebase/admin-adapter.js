@@ -113,12 +113,12 @@ const FN = {
     need(t > f, 'وقت النهاية يجب أن يكون بعد وقت البداية.');
     need(t - f <= 90 * 86400000, 'مدة العرض لا تزيد عن 90 يوماً.');
     need(t > Date.now(), 'وقت النهاية مضى. اختاري وقتاً قادماً.');
-    await updateDoc(doc(db, 'config', 'public'), { offerFrom: f, offerTo: t });
+    await setDoc(doc(db, 'config', 'public'), { offerFrom: f, offerTo: t }, { merge: true });
     st.cfg = Object.assign({}, st.cfg, { offerFrom: f, offerTo: t });
     return offerInfo();
   },
   async adminClearOffer() {
-    await updateDoc(doc(db, 'config', 'public'), { offerFrom: 0, offerTo: 0 });
+    await setDoc(doc(db, 'config', 'public'), { offerFrom: 0, offerTo: 0 }, { merge: true });
     st.cfg = Object.assign({}, st.cfg, { offerFrom: 0, offerTo: 0 });
     return offerInfo();
   },
@@ -127,15 +127,15 @@ const FN = {
     s = s || {};
     const txt = (k, max) => String(s[k] == null ? '' : s[k]).trim().slice(0, max);
     const pay = {};
-    if (s.qr != null) { const v = txt('qr', 500); need(v === '' || /^https:\/\//.test(v), 'رابط صورة QR غير صالح. استخدمي رابط Drive أو رابطاً يبدأ بـ https.'); pay['pay.qr'] = v; }
-    if (s.shamName != null) pay['pay.shamName'] = txt('shamName', 80);
-    if (s.cashNote != null) { const v = txt('cashNote', 400); need(v.length >= 5, 'النص قصير جداً.'); pay['pay.cashNote'] = v; }
-    if (s.depPct != null && String(s.depPct).trim() !== '') { const n = Number(String(s.depPct).replace('%', '')); need(!isNaN(n) && n >= 1 && n <= 100, 'نسبة دفعة التثبيت بين 1 و100.'); pay['pay.depPct'] = Math.round(n * 100) / 100; }
+    if (s.qr != null) { const v = txt('qr', 500); need(v === '' || /^https:\/\//.test(v), 'رابط صورة QR غير صالح. استخدمي رابط Drive أو رابطاً يبدأ بـ https.'); pay.qr = v; }
+    if (s.shamName != null) pay.shamName = txt('shamName', 80);
+    if (s.cashNote != null) { const v = txt('cashNote', 400); if (v) { need(v.length >= 5, 'ملاحظة الدفع بالحضور قصيرة جداً.'); pay.cashNote = v; } }
+    if (s.depPct != null && String(s.depPct).trim() !== '') { const n = Number(String(s.depPct).replace('%', '')); need(!isNaN(n) && n >= 1 && n <= 100, 'نسبة دفعة التثبيت بين 1 و100.'); pay.depPct = Math.round(n * 100) / 100; }
     const priv = {};
     if (s.waMsg != null) { const v = txt('waMsg', 1000); need(v.length >= 5, 'النص قصير جداً.'); priv.waMsg = v; }
     if (s.remindMsg != null) { const v = txt('remindMsg', 1000); need(v.length >= 5, 'النص قصير جداً.'); priv.remindMsg = v; }
     if (s.deadline != null) priv.deadline = txt('deadline', 120);
-    if (Object.keys(pay).length) await updateDoc(doc(db, 'config', 'public'), pay);
+    if (Object.keys(pay).length) await setDoc(doc(db, 'config', 'public'), { pay }, { merge: true });
     if (Object.keys(priv).length) await setDoc(doc(db, 'config', 'private'), priv, { merge: true });
     if (s.pin != null && String(s.pin).trim() !== '') {
       const p = String(s.pin).trim(); need(p.length >= 8, 'كلمة المرور 8 أحرف على الأقل.');
@@ -159,7 +159,7 @@ const FN = {
     const price = num(s.price); need(price > 0, 'اكتبي السعر.');
     const o = { name, category: cat, price, priceHi: num(s.priceHi), offer: num(s.offer), offerHi: num(s.offerHi), from: !!s.from, note: String(s.note || '').trim().slice(0, 200),
       deposit: num(s.deposit), depFull: !!s.depFull, cur: s.cur === '$' ? '$' : '', available: s.available !== false, order: num(s.order) || Date.now() % 100000 };
-    await updateDoc(doc(db, 'config', 'public'), new FieldPath('services', id), o);
+    await setDoc(doc(db, 'config', 'public'), { services: { [id]: o } }, { merge: true });
     return id;
   },
   async adminDeleteService(id) {
@@ -170,7 +170,11 @@ const FN = {
     need(json && json.services && Object.keys(json.services).length, 'ملف التهيئة فارغ.');
     const cur = await getDoc(doc(db, 'config', 'public'));
     need(!cur.exists() || !Object.keys((cur.data() || {}).services || {}).length, 'الخدمات موجودة مسبقاً.');
-    await setDoc(doc(db, 'config', 'public'), json, { merge: true });
+    const old = cur.exists() ? cur.data() : {};
+    const j = Object.assign({}, json);
+    if ((old.offerFrom || 0) > 0) { delete j.offerFrom; delete j.offerTo; }          // لا نمسح عرضاً ضُبط قبل الاستيراد
+    if (old.pay) { const mp = Object.assign({}, j.pay); Object.keys(old.pay).forEach((k) => { if (old.pay[k] !== '' && old.pay[k] != null) mp[k] = old.pay[k]; }); j.pay = mp; }   // ولا نمسح إعدادات دفع حُفظت (الفارغة لا تغلب القائمة)
+    await setDoc(doc(db, 'config', 'public'), j, { merge: true });
     return true;
   },
 };
