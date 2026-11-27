@@ -1,13 +1,13 @@
 rules_version = '2';
 
 // قواعد أمان جولي مود. الزبونة تُنشئ حجزاً فقط (لا تقرأ ولا تعدّل ولا تحذف). المديرة وحدها تقرأ وتدير.
-// __ADMIN_EMAIL__ يُستبدل ببريد المديرة عند النشر (firebase/deploy-rules.mjs).
+// __ADMIN_EMAILS__ يُستبدل بقائمة بريد المديرات عند النشر (node build-rules.mjs a@x.com,b@y.com).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == '__ADMIN_EMAIL__';
+        && request.auth.token.email in [__ADMIN_EMAILS__];
     }
 
     function cfg() { return get(/databases/$(database)/documents/config/public).data; }

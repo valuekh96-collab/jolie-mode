@@ -80,6 +80,7 @@ await t('public cannot write config', assertFails(updateDoc(doc(anon(), 'config/
 await t('a signed-in stranger is not the admin', assertFails(getDoc(doc(userDb(), 'bookings', '0933111222'))));
 await t('a second booking for the same phone is refused', assertFails(book(anon(), booking({ code: 'JM-DDD444' }))));
 await t('admin can read a booking', assertSucceeds(getDoc(doc(adminDb(), 'bookings', '0933111222'))));
+await t('a second listed admin email can also manage', assertSucceeds(getDoc(doc(env.authenticatedContext('adm2',{email:'second@test.local'}).firestore(),'bookings','0933111222'))));
 await t('admin can list bookings', assertSucceeds(getDocs(collection(adminDb(), 'bookings'))));
 await t('admin can confirm a booking', assertSucceeds(updateDoc(doc(adminDb(), 'bookings', '0933111222'), { status: 'مثبّت', confirmedAt: '2026-11-27 11:00' })));
 await t('admin can read the private config', assertSucceeds(getDoc(doc(adminDb(), 'config/private'))));
