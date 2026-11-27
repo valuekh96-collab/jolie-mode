@@ -244,7 +244,7 @@ body.cat #s1 h2 .n{display:none}
   </div>
 
   <main id="flow">
-    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعارها. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p><button type="button" class="lnk" id="mine">لديكِ حجز مسبق؟ عدّلي موعدكِ</button></section>
+    <section id="s1"><h2><span class="n">1</span>اختاري الخدمة</h2><div id="cats" class="cats"></div><div id="services" class="svcs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div id="e1"></div><p class="cathint" id="cathint" style="display:none">هذه قائمة خدماتنا وأسعار العرض. الحجز يُفتح عند انطلاق العرض، ابقي على تواصل 🤍</p><button type="button" class="lnk" id="mine">لديكِ حجز مسبق؟ عدّلي موعدكِ</button></section>
 
     <section id="s2" class="off"><h2><span class="n">2</span>اختاري الموعد</h2>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
@@ -327,13 +327,14 @@ function iconFor(cat){return /بشر/.test(cat)?ICON.skin:/معالج/.test(cat)
 function fmt(n){return Number(n).toLocaleString('en-US')}
 function rng(a,b){return b&&b>a?fmt(a)+'–'+fmt(b):fmt(a)}
 function pct(s){return s.offer>0&&s.price>0?Math.round((1-s.offer/s.price)*100):0}
+function offOn(){return S.offerActive||!S.bookOpen}
 function priceBox(s){
-  var d=el('div','pr'+(s.priceHi>s.price?' rg':'')),on=S.offerActive&&s.offer>0;
+  var d=el('div','pr'+(s.priceHi>s.price?' rg':'')),on=offOn()&&s.offer>0;
   if(s.from)d.appendChild(el('em','fr','ابتداءً من'));
   if(on)d.appendChild(el('s','',rng(s.price,s.priceHi)));
   d.appendChild(el('strong','',on?rng(s.offer,s.offerHi):rng(s.price,s.priceHi)));
   d.appendChild(el('span','cur',curOf(s)));return d}
-function flag(s){var p=pct(s);return S.offerActive&&p>0?el('span','flag','−'+p+'%'):null}
+function flag(s){var p=pct(s);return offOn()&&p>0?el('span','flag','−'+p+'%'):null}
 function renderCats(){
   var box=$('cats');box.innerHTML='';
   S.cats.forEach(function(c){var b=el('button','arch');b.type='button';b.setAttribute('aria-pressed',c===S.cat);
@@ -341,7 +342,7 @@ function renderCats(){
     b.onclick=function(){S.cat=c;renderCats();renderServices()};box.appendChild(b)});
 }
 function renderServices(){
-  var box=$('services');box.innerHTML='';box.className='svcs'+(S.offerActive?' offon':'');
+  var box=$('services');box.innerHTML='';box.className='svcs'+(offOn()?' offon':'');
   var list=S.setup.services.filter(function(s){return s.category===S.cat});
   if(!list.length){box.appendChild(el('p','hint','لا توجد خدمات متاحة حالياً.'));return}
   var seen={};
@@ -590,7 +591,7 @@ function buildRing(){
 function setOffer(s,nowSrv){
   S.offerFrom=s.offerFrom||0;S.offerEnd=s.offerEnd||0;S.offerTotal=Math.max(1,S.offerEnd-S.offerFrom);
   S.offerActive=S.offerEnd>0&&nowSrv>=S.offerFrom&&nowSrv<S.offerEnd;setBookOpen(S.offerEnd>0&&nowSrv>=S.offerFrom)}
-function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعارها';if(!S.bookOpen&&S.service){S.service=null}}
+function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعار العرض';if(!S.bookOpen&&S.service){S.service=null}}
 function initOffer(){
   var offs=S.setup.services.filter(function(s){return s.offer>0&&s.price>0});
   if(!offs.length||!S.offerEnd){$('offer').style.display='none';S.offerActive=false;return}
