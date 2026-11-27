@@ -283,6 +283,7 @@ body.cat #s1 h2 .n{display:none}
       <div id="cashBox" class="pbox" style="display:none"><div class="warn" id="cash-note"></div></div>
       <div id="shamBox" class="pbox" style="display:none">
         <div id="payamt" class="payamt" style="display:none"></div>
+        <div id="shamPay" style="display:none">
         <p class="ptitle">ادفعي <em id="amt"></em> عبر شام كاش</p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
           <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><a id="qrdl" href="#" download="jolie-mode-shamcash.png" target="_blank" rel="noopener">تحميل</a></div></div>
@@ -292,6 +293,7 @@ body.cat #s1 h2 .n{display:none}
         <div id="rprev" class="rprev" style="display:none"></div>
         <p class="hint err" id="rerr" style="display:none"></p>
         <label for="txn">رقم الحوالة أو العملية <span>(اختياري)</span></label><input id="txn" inputmode="numeric" dir="ltr" style="text-align:right" maxlength="60" placeholder="رقم الحوالة أو العملية">
+        </div>
       </div>
       <div id="err" class="msg" style="display:none" role="alert"></div>
     </section>
@@ -508,7 +510,7 @@ function chooseService(s){
     else{var g=grpKey(s);if(g)for(i=0;i<S.sel.length;i++)if(grpKey(S.sel[i])===g){S.sel.splice(i,1);break}
       if(S.sel.length>=2){selHint('يمكنكِ اختيار خدمتين كحدٍّ أقصى. أزيلي واحدة لاختيار غيرها.');return}
       S.sel.push(s)}
-    S.service=S.sel.length?makeCombo(S.sel):null;S.time='';S.payChoice='min';S.payCustom=0;renderServices();renderSelbar();scheduleSave();
+    S.service=S.sel.length?makeCombo(S.sel):null;S.time='';S.payChoice='';S.payCustom=0;renderServices();renderSelbar();scheduleSave();
     if(!S.service){['s2','s3','s4'].forEach(function(x){$(x).classList.add('off')});$('s1').classList.remove('done');update();return}
     $('s2').classList.remove('off');if(S.date)loadTimes();update();
     if(S.sel.length===2){$('s1').classList.add('done');setTimeout(function(){$('s2').scrollIntoView({behavior:'smooth',block:'start'})},320)}
@@ -592,7 +594,10 @@ function renderDep(){
   b.appendChild(el('small','',d.custom?'دفعة التثبيت المطلوبة لتأكيد الحجز'+(d.pct?' ('+d.pct+'%)':''):'دفعة التثبيت: كامل مبلغ الخدمة'));
   b.appendChild(el('b','',d.amt+' '+d.cur));
   if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' '+d.cur+' تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
-S.payChoice='min';S.payCustom=0;
+S.payChoice='';S.payCustom=0;
+function amtOptions(){var e=amtInfo();return !!(e&&e.tot>e.min)}
+/* طريقة الدفع (الرمز والوصل) لا تظهر حتى تحدّد الزبونة المبلغ: العربون، أو الكامل، أو مبلغاً ضمن الحدّين */
+function payChosen(){if(S.pay!=='sham'||!S.service)return false;if(!amtOptions())return true;return S.payChoice==='min'||S.payChoice==='full'||(S.payChoice==='custom'&&customOk())}
 function amtInfo(){if(!S.service)return null;return fsExact(S.service.combo?S.service.parts:[S.service],S.offerActive)}
 function unitAmt(n,k){return fmt(n)+' '+(k==='$'?'$':'ل.س')}
 function payChosenLabel(){
@@ -604,7 +609,7 @@ function customOk(){var e=amtInfo();return !!(e&&S.payCustom>=e.min&&S.payCustom
 function renderPayAmt(){
   var box=$('payamt');if(!box)return;var sig=S.pay+'|'+(S.service&&S.service.id)+'|'+S.payChoice+'|'+S.offerActive;if(box._sig===sig)return;box._sig=sig;
   box.innerHTML='';if(S.pay!=='sham'||!S.service){box.style.display='none';return}
-  var ei=amtInfo();box.style.display='';box.appendChild(el('label','','كم تريدين أن تدفعي الآن؟'));
+  var ei=amtInfo();box.style.display='';box.appendChild(el('label','',(ei&&ei.tot>ei.min)?'كم تريدين أن تدفعي الآن؟ اختاري لتظهر طريقة الدفع':'المبلغ المطلوب'));
   if(!ei||ei.tot<=ei.min){box.appendChild(el('div','hint','تدفعين دفعة التثبيت المطلوبة، ويُحدَّد الباقي عند حضوركِ.'));return}
   [['min','العربون فقط','والباقي '+unitAmt(ei.tot-ei.min,ei.k)+' تدفعينه عند الحضور',unitAmt(ei.min,ei.k)],['full','المبلغ كاملاً','لا يتبقى عليكِ شيء',unitAmt(ei.tot,ei.k)],['custom','مبلغ آخر','أي مبلغ بين العربون والمبلغ الكامل','']].forEach(function(o){
     var b=el('button','po');b.type='button';b.setAttribute('aria-pressed',S.payChoice===o[0]);var l=el('div');l.appendChild(el('b','',o[1]));l.appendChild(el('small','',o[2]));b.appendChild(l);if(o[3])b.appendChild(el('em','',o[3]));
@@ -614,7 +619,7 @@ function renderPayAmt(){
 function update(){
   var ph=normPhone($('phone').value);
   var payOk=S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
-  var ok=S.service&&S.date&&S.time&&ph&&payOk&&!S.existing&&$('name').value.trim().length>=2&&(S.pay!=='sham'||S.payChoice!=='custom'||customOk());
+  var ok=S.service&&S.date&&S.time&&ph&&payOk&&!S.existing&&$('name').value.trim().length>=2&&(S.pay!=='sham'||payChosen());
   $('go').disabled=!ok||S.busy;
   var txt=S.service?(S.service.name+(S.date?' · '+longDate(S.date):'')+(S.time?' · '+t12(S.time):'')):'اختاري خدمة للبدء';
   if(S.existing)txt=S.existing.status==='مثبّت'?'تم تثبيت حجزكِ':'لديكِ حجز مسبق بهذا الرقم. للتعديل تواصلي مع الصالون';
@@ -622,6 +627,8 @@ function update(){
   else if(S.pay==='sham'&&!S.receipt&&S.service&&S.date&&S.time)txt='ارفعي صورة وصل الدفع لإرسال الطلب';
   $('sum').textContent=txt;
   $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();
+  var gate=$('shamPay'),open=payChosen();if(gate){var was=gate.style.display!=='none';gate.style.display=open?'':'none';
+    if(open&&!was&&gate.dataset.seen!=='1'){gate.dataset.seen='1';setTimeout(function(){gate.scrollIntoView({behavior:'smooth',block:'start'})},120)}if(!open)gate.dataset.seen=''}
 }
 function showErr(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
 function applyMode(){
