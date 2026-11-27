@@ -217,6 +217,11 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
 .lb{position:fixed;inset:0;z-index:50;background:rgba(30,20,15,.88);display:grid;place-items:center;padding:20px}
 .lb img{max-width:100%;max-height:82vh;border-radius:14px;background:#fff}
 .lb button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+
+.dep{margin:0 0 14px;padding:14px 16px 13px;border:1.5px solid #e3c9a0;border-radius:16px;background:linear-gradient(180deg,#fffdf8,#fbf1dd);text-align:center}
+.dep small{display:block;color:var(--muted);font-size:13.5px}
+.dep b{display:block;font:700 28px/1.25 Cairo,sans-serif;color:var(--brown);margin:1px 0;font-variant-numeric:tabular-nums}
+.dep .rest{margin-top:2px;font-size:14px;color:var(--brown2)}
 </style>
 </head>
 <body>
@@ -251,6 +256,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
     </section>
 
     <section id="s4" class="off"><h2><span class="n">4</span>طريقة الدفع</h2>
+      <div id="depcard" class="dep" style="display:none"></div>
       <div class="pays">
         <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>الدفع بالحضور إلى الصالون</b><small>ادفعي عند زيارتكِ لنا</small></span><em class="rad"></em></button>
         <button type="button" class="pay" id="pay-sham" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3.5"/><path d="M12.5 9h2.5v2.5h-2.5zM17 9h2.5v2.5H17zM12.5 13.5h2.5V16h-2.5zM17 18h2.5v2.5H17z"/></svg></i><span class="tx"><b>شام كاش</b><small id="sham-sub">امسحي الرمز وارفعي صورة الوصل</small></span><em class="rad"></em></button>
@@ -275,7 +281,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
     <div class="tick">✓</div><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
     <div class="rows">
       <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
-      <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
+      <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div><span>دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
     </div>
   </section>
 </div>
@@ -407,6 +413,17 @@ function priceNow(s){
   var on=S.offerActive&&s.offer>0;
   return (s.from?'ابتداءً من ':'')+(on?rng(s.offer,s.offerHi):rng(s.price,s.priceHi));
 }
+function exactFull(s){var on=S.offerActive&&s.offer>0;if(s.from)return 0;var lo=on?s.offer:s.price,hi=on?s.offerHi:s.priceHi;return hi&&hi>lo?0:lo}
+function depositInfo(s){
+  var full=exactFull(s),dep=s.deposit||0;
+  if(dep>0&&!(full&&dep>=full))return {amt:fmt(dep),custom:true,rest:full?full-dep:0};
+  return {amt:priceNow(s),custom:false,rest:0}}
+function renderDep(){
+  var b=$('depcard');if(!S.service){b.style.display='none';return}
+  var d=depositInfo(S.service);b.style.display='';b.innerHTML='';
+  b.appendChild(el('small','',d.custom?'دفعة التثبيت المطلوبة لتأكيد الحجز':'دفعة التثبيت: كامل مبلغ الخدمة'));
+  b.appendChild(el('b','',d.amt+' ل.س'));
+  if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' ل.س تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
 function update(){
   var edit=S.mode==='edit',ph=normPhone($('phone').value);
   var payOk=edit||S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
@@ -418,7 +435,7 @@ function update(){
   else if(S.service&&S.date&&S.time&&!S.pay)txt='اختاري طريقة الدفع لإكمال الطلب';
   else if(S.pay==='sham'&&!S.receipt&&S.service&&S.date&&S.time)txt='ارفعي صورة وصل الدفع لإرسال الطلب';
   $('sum').textContent=txt;
-  $('amt').textContent=S.service?priceNow(S.service)+' ل.س':'';
+  $('amt').textContent=S.service?depositInfo(S.service).amt+' ل.س':'';renderDep();
 }
 function showErr(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
 function applyMode(){
@@ -551,7 +568,7 @@ $('go').onclick=function(){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
     $('dtitle').textContent=edit?'تم تعديل الموعد':(S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك');
     $('dnote').textContent=edit?'حفظنا التعديل. بانتظاركِ في جولي مود 🤍':(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍');
-    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=r.price+' ل.س';
+    $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=r.price+' ل.س';$('r-dp').textContent=(r.deposit||r.price)+' ل.س';
     $('r-m').textContent=edit?'—':(S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ');
     S.doneFlag=true;clearDraft();
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
