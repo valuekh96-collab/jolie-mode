@@ -211,7 +211,8 @@ function load(quiet){
     A.fresh=fresh;
     if(n&&!first&&quiet)notifyNew(n);
     if(n&&!first&&quiet&&!(A.view==='follow'&&A.tab==='بانتظار التأكيد'&&!document.hidden))toast(n===1?'وصل حجز جديد بانتظار تأكيدك':'وصلت '+n+' حجوزات جديدة بانتظار تأكيدك');
-    draw();scheduleSeen();
+    if(!(quiet&&A.view==='settings'))draw();   /* لا نعيد رسم الإعدادات في الخلفية: كان يمحو ما تكتبه المديرة قبل الحفظ */
+    scheduleSeen();
   }).catch(function(e){if(/الجلسة|انتهت/.test(e.message)){lstore('jm_adm_dev','');store('jm_adm',null);showLock(e.message)}else if(!quiet){alert(e.message)}});
 }
 function scheduleSeen(){clearTimeout(A.seenT);if(A.view==='follow'&&A.tab==='بانتظار التأكيد'&&Object.keys(A.fresh).length){A.seenT=setTimeout(function(){
