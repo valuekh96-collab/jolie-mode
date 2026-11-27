@@ -449,7 +449,8 @@ function servicesCard(){
     var sb=el('button','btn ok full','استيراد قائمة الخدمات الحالية');sb.type='button';sb.onclick=function(){sb.disabled=true;sb.textContent='جارٍ الاستيراد…';
       fetch('seed-config.json').then(function(r){return r.json()}).then(function(j){return call('adminSeed',A.token,j)}).then(function(){A.svcs=null;draw()}).catch(function(e){alert(e.message);sb.disabled=false;sb.textContent='استيراد قائمة الخدمات الحالية'})};d.appendChild(sb)}
   var cat='';A.svcs.forEach(function(s){
-    if(s.category!==cat){cat=s.category;var h=el('div','day',cat);h.style.marginTop='12px';d.appendChild(h)}
+    if(s.category!==cat){cat=s.category;var h=el('div','day',cat);h.style.marginTop='12px';
+      var ab=el('button','lnk','+ إضافة خدمة هنا');ab.type='button';ab.style.fontSize='13px';(function(c){ab.onclick=function(){serviceSheet({available:true,category:c})}})(cat);h.insertBefore(ab,h.firstChild.nextSibling);d.appendChild(h)}
     var r=el('div','rw'+(s.available===false?'':''));r.style.marginBottom='6px';
     var l=el('div','rl');l.appendChild(el('div','nm',s.name));
     l.appendChild(el('div','rt',(s.from?'ابتداءً من ':'')+s.price+(s.priceHi?'–'+s.priceHi:'')+(s.cur==='$'?' $':' ل.س')+(s.offer?' · العرض '+s.offer+(s.offerHi?'–'+s.offerHi:''):'')));r.appendChild(l);
@@ -461,7 +462,17 @@ function serviceSheet(s){
   sheet(function(sh,close){
     sh.appendChild(el('h3','',s.id?'تعديل خدمة':'خدمة جديدة'));
     var f={};function add(k,label,type,opts){var x=field(label,type,s[k],opts);f[k]=x.i;sh.appendChild(x.w)}
-    add('name','اسم الخدمة','text');add('category','التصنيف','text',{hint:'مثل: الشعر، البشرة، الأظافر'});
+    add('name','اسم الخدمة','text');
+    var cats=[];(A.svcs||[]).forEach(function(x){if(x.category&&cats.indexOf(x.category)<0)cats.push(x.category)});
+    var cw=el('label','ofield');cw.appendChild(el('span','','التصنيف'));
+    var cs=el('select','oin');cats.forEach(function(c){var o=el('option','',c);o.value=c;cs.appendChild(o)});
+    var on=el('option','','+ تصنيف جديد…');on.value='__new';cs.appendChild(on);
+    var cn=el('input','oin');cn.type='text';cn.placeholder='اسم التصنيف الجديد (مثل: الحمّام المغربي)';cn.style.marginTop='6px';cn.style.display='none';
+    cs.value=(s.category&&cats.indexOf(s.category)>=0)?s.category:(cats.length&&!s.category?cats[0]:'__new');
+    if(s.category&&cats.indexOf(s.category)<0){cn.value=s.category}
+    cs.onchange=function(){cn.style.display=cs.value==='__new'?'':'none';if(cs.value==='__new')cn.focus()};cs.onchange();
+    cw.appendChild(cs);cw.appendChild(cn);sh.appendChild(cw);
+    f.category={get value(){return cs.value==='__new'?cn.value:cs.value}};
     add('price','السعر','number');add('priceHi','أعلى السعر (إن كان مجالاً، اختياري)','number');
     add('offer','السعر بعد العرض (اختياري)','number');add('offerHi','أعلى السعر بعد العرض (اختياري)','number');
     add('deposit','دفعة تثبيت مخصّصة (اختياري)','number',{hint:'فارغ = النسبة العامة من إعدادات الدفع'});
