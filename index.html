@@ -264,7 +264,7 @@ body.cat #s1 h2 .n{display:none}
     <section id="s4" class="off"><h2><span class="n">4</span>طريقة الدفع</h2>
       <div id="depcard" class="dep" style="display:none"></div>
       <div class="pays">
-        <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>الدفع بالحضور إلى الصالون</b><small>ادفعي عند زيارتكِ لنا</small></span><em class="rad"></em></button>
+        <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>الدفع بالحضور إلى الصالون</b><small>ادفعي عند زيارتكِ لنا يومي 8 و9 كانون الأول فقط</small></span><em class="rad"></em></button>
         <button type="button" class="pay" id="pay-sham" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3.5"/><path d="M12.5 9h2.5v2.5h-2.5zM17 9h2.5v2.5H17zM12.5 13.5h2.5V16h-2.5zM17 18h2.5v2.5H17z"/></svg></i><span class="tx"><b>شام كاش</b><small id="sham-sub">امسحي الرمز وارفعي صورة الوصل</small></span><em class="rad"></em></button>
       </div>
       <div id="cashBox" class="pbox" style="display:none"><div class="warn" id="cash-note"></div></div>
@@ -295,14 +295,96 @@ body.cat #s1 h2 .n{display:none}
 <div class="lb" id="lb" style="display:none"><button type="button" id="lbx" aria-label="إغلاق">×</button><img id="lbimg" alt="رمز شام كاش"></div>
 <div class="bar" id="bar"><div class="in"><p class="sum" id="sum"></p><button class="go" id="go" disabled>إرسال طلب الحجز</button></div></div>
 
-<script>window.JM_API='https://script.google.com/macros/s/AKfycbzitzliJRz5w8Me-s3LmidWsiTbVk1HaZWQn1uLM9A7N5bk505xbg4CdZe1ODocq_8s/exec';</script>
+<script>window.JM_API='https://script.google.com/macros/s/AKfycbzitzliJRz5w8Me-s3LmidWsiTbVk1HaZWQn1uLM9A7N5bk505xbg4CdZe1ODocq_8s/exec';window.JM_FS=null;</script>
 <script>
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 var S={setup:null,service:null,date:'',time:'',existing:null,mode:'new',pay:'',receipt:null,busy:false,key:'k'+Math.random().toString(36).slice(2)+Date.now().toString(36)};
 var $=function(i){return document.getElementById(i)};
-var API=window.JM_API||'';
+var API=window.JM_API||(window.JM_FS?'fs':'');
+/* ---------- الاتصال بـ Firestore عبر REST (بلا مكتبات) ---------- */
+var FS=window.JM_FS||null;
+function fsDoc(p){return 'projects/'+FS.projectId+'/databases/(default)/documents/'+p}
+function fsPost(path,body){
+  var url=(FS.emulator?'http://127.0.0.1:8080/v1/':'https://firestore.googleapis.com/v1/')+path+(path.indexOf('?')<0?'?':'&')+'key='+encodeURIComponent(FS.apiKey);
+  return new Promise(function(resolve,reject){var n=0,unknown=false;
+    function go(){n++;var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(function(r){
+        clearTimeout(tm);return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+          if(r.ok)return resolve(j);
+          if((r.status>=500||r.status===429)&&n<3)return setTimeout(go,700*n);
+          var e=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));e.status=r.status;e.afterUnknown=unknown;reject(e)})
+      }).catch(function(err){clearTimeout(tm);if(err&&err.status)return reject(err);unknown=true;if(n<3)return setTimeout(go,900*n);var e=new Error('net');e.net=true;reject(e)})}
+    go()})}
+function fsVal(v){if(!v)return null;
+  if('stringValue' in v)return v.stringValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return v.timestampValue;if('nullValue' in v)return null;
+  if('mapValue' in v)return fsObj(v.mapValue.fields);if('arrayValue' in v)return (v.arrayValue.values||[]).map(fsVal);return null}
+function fsObj(f){var o={};for(var k in (f||{}))o[k]=fsVal(f[k]);return o}
+function fsStr(s){return {stringValue:String(s)}}
+function dmDate(ms){return new Date(ms+3*3600000).toISOString().slice(0,10)}
+function dmStamp(ms){return new Date(ms+3*3600000).toISOString().slice(0,19).replace('T',' ')}
+function fsQr(raw){var u=String(raw||'').trim();if(!u)return '';
+  var m=u.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/);
+  if(m&&/drive\.google\.com|docs\.google\.com/.test(u))return 'https://lh3.googleusercontent.com/d/'+m[1];
+  return /^https:\/\//.test(u)?u:''}
+function fsSetup(){
+  return fsPost(fsDoc('').replace(/\/$/,'')+':batchGet',{documents:[fsDoc('config/public')]}).then(function(arr){
+    var f=arr&&arr[0];if(!f||!f.found)throw new Error('لم تُهيَّأ الخدمات بعد.');
+    var c=fsObj(f.found.fields),now=Date.parse(f.readTime)||Date.now(),h=c.hours||{},p=c.pay||{},sv=c.services||{};
+    var list=Object.keys(sv).map(function(id){var s=sv[id];return {id:id,name:s.name,category:s.category,price:s.price||0,priceHi:s.priceHi||0,offer:s.offer||0,offerHi:s.offerHi||0,
+      from:!!s.from,note:s.note||'',deposit:s.deposit||0,depFull:!!s.depFull,cur:s.cur||'',duration:0,available:s.available!==false,order:s.order||0}})
+      .filter(function(s){return s.available}).sort(function(a,b){return a.order-b.order});
+    var today=dmDate(now),qr=fsQr(p.qr);
+    return {today:today,lastDate:dmDate(now+(h.daysAhead||400)*86400000),open:h.open||'09:30',close:h.close||'19:30',step:h.step||30,services:list,now:now,
+      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
+/* نصوص السعر والعربون: نفس قاعدة الخادم القديم */
+function fsCur(s){return s.cur==='$'?'$':''}
+function fsPrice(s,on){var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi;return (s.from?'ابتداءً من ':'')+(hi&&hi>lo?lo+'–'+hi:String(lo))+fsCur(s)}
+function fsDep(s,on){
+  if(s.deposit>0)return String(s.deposit)+fsCur(s);
+  var P=S.setup&&S.setup.pay&&S.setup.pay.depPct;P=(P==null||isNaN(Number(P)))?30:Number(P);
+  if(s.depFull||!(P>0&&P<100))return fsPrice(s,on);
+  var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi,rd=function(n){return s.cur==='$'?Math.round(n):Math.round(n/10)*10};
+  var a=rd(lo*P/100),b=hi&&hi>lo?rd(hi*P/100):0;
+  return (s.from?'ابتداءً من ':'')+(b>a?a+'–'+b:String(a))+fsCur(s)}
+function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
+function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
+function fsBook(d){
+  var phone=normPhone(d.phone),name=String(d.name||'').trim().replace(/\s+/g,' '),note=String(d.note||'').trim(),txn=String(d.txn||'').trim().replace(/\s+/g,' ').slice(0,60);
+  var svc=(S.setup&&S.setup.services||[]).filter(function(x){return x.id===d.serviceId})[0];
+  function bad(m){return Promise.reject(new Error(m))}
+  if(!svc)return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
+  if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
+  if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
+  if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
+  if(d.pay!=='cash'&&d.pay!=='sham')return bad('اختاري طريقة الدفع.');
+  if(d.pay==='sham'&&!(d.receipt&&d.receipt.data&&d.receipt.data.length>100))return bad('ارفعي صورة وصل الدفع أولاً.');
+  if(d.pay==='sham'&&d.receipt.data.length>450000)return bad('حجم الوصل كبير. ارفعي صورة أصغر أو لقطة شاشة.');
+  var now=Date.now()+(S.skew||0),on=S.offerEnd>0&&now>=S.offerFrom&&now<S.offerEnd;
+  var pend=fsPend(),code=(pend&&pend.phone===phone&&pend.key===d.key)?pend.code:fsCode();
+  var price=fsPrice(svc,on),dep=fsDep(svc,on),status=d.pay==='sham'?'بانتظار التأكيد':'بانتظار الحضور';
+  var rec={id:code,date:d.date,time:d.time,service:svc.name,duration:0,price:price,deposit:dep,pay:d.pay,status:status};
+  fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
+  var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),date:fsStr(d.date),time:fsStr(d.time),
+    price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
+  var writes=[{update:{name:fsDoc('bookings/'+phone),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
+  if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+phone),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});
+  return fsPost(fsDoc('').replace(/\/$/,'')+':commit',{writes:writes}).then(function(){fsPend(null);return rec},function(e){
+    var p=fsPend();
+    if(e.net){if(p){p.unknown=true;fsPend(p)}throw new Error('تعذّر الاتصال. تأكدي من الإنترنت وأعيدي الضغط، لن يتكرر حجزكِ.')}
+    if(e.status===403||e.status===409){
+      if(e.afterUnknown||(p&&p.unknown&&p.phone===phone&&p.code===code)){fsPend(null);return rec}   // الطلب السابق نجح غالباً قبل انقطاع الرد
+      fsPend(null);throw new Error('هذا الرقم لديه موعد محجوز مسبقاً. للتعديل أو الإلغاء تواصلي مع الصالون.')}
+    throw new Error('تعذّر إرسال الطلب. حاولي مجدداً.')})}
+function fsCall(fn,a){
+  if(fn==='getSetup')return fsSetup();
+  if(fn==='bookAppointment')return fsBook(a[0]);
+  if(fn==='findMyBooking')return Promise.resolve(null);
+  return Promise.reject(new Error('طلب غير معروف.'))}
+
 function call(fn){var a=[].slice.call(arguments,1);
+  if(FS)return fsCall(fn,a);
   if(!API)return new Promise(function(res,rej){
     google.script.run.withSuccessHandler(function(r){r&&r.ok?res(r.data):rej(new Error((r&&r.error)||'حدث خطأ'))}).withFailureHandler(function(){rej(new Error('تعذّر الاتصال. تأكدي من الإنترنت وحاولي مجدداً.'))})[fn].apply(null,a)});
   var get=fn==='getSetup';
@@ -465,7 +547,7 @@ function applyMode(){
   else if(st==='بانتظار الحضور'){h='حجزكِ بانتظار حضوركِ';p=cn}
   $('ex-h').textContent=h;$('ex-p').textContent=p;
   $('go').textContent='إرسال طلب الحجز';
-  if(has)$('ex-t').textContent=S.existing.service+' · '+longDate(S.existing.date)+' · '+t12(S.existing.time);
+  if(has)$('ex-t').textContent=S.existing.date?(S.existing.service+' · '+longDate(S.existing.date)+' · '+t12(S.existing.time)):'';
   update();
 }
 function setExisting(b){S.existing=b;applyMode()}
@@ -499,7 +581,7 @@ $('qrzoom').onclick=function(){$('lbimg').src=S.setup.pay.qr;$('lb').style.displ
 $('lbx').onclick=$('lb').onclick=function(e){if(e.target===$('lb')||e.target===$('lbx'))$('lb').style.display='none'};
 $('txn').oninput=scheduleSave;
 
-var MAXB=4*1024*1024;
+var MAXB=FS?300*1024:4*1024*1024;
 function rErr(m){var e=$('rerr');e.textContent=m;e.style.display=m?'block':'none'}
 function setReceipt(r){
   S.receipt=r;var box=$('rprev');box.innerHTML='';
@@ -512,18 +594,20 @@ function setReceipt(r){
 function readB64(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.onerror=rej;fr.readAsDataURL(file)})}
 function shrinkImage(file){return new Promise(function(res,rej){
   var url=URL.createObjectURL(file),im=new Image();
-  im.onload=function(){var m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    var d=c.toDataURL('image/jpeg',.82);res({mime:'image/jpeg',data:d.split(',')[1],thumb:d})};
+  im.onload=function(){var m=FS?1280:1600,q=FS?.7:.82,d,c=document.createElement('canvas'),g=c.getContext('2d');
+    for(var i=0;i<6;i++){var k=Math.min(1,m/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);
+      if(!FS||d.length-23<=400000)break;m=Math.round(m*.8);q=Math.max(.5,q-.05)}
+    URL.revokeObjectURL(url);res({mime:'image/jpeg',data:d.split(',')[1],thumb:d})};
   im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('x'))};im.src=url})}
 $('rcpt').onchange=function(){
   var f=this.files&&this.files[0];rErr('');if(!f)return;
   if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){rErr('اختاري صورة JPG أو PNG أو ملف PDF.');this.value='';return}
   if(f.type==='application/pdf'){
-    if(f.size>MAXB){rErr('حجم الملف أكبر من 4MB.');this.value='';return}
+    if(f.size>MAXB){rErr(FS?'ملف PDF كبير. ارفعي صورة الوصل أو لقطة شاشة.':'حجم الملف أكبر من 4MB.');this.value='';return}
     readB64(f).then(function(b){setReceipt({name:f.name,mime:'application/pdf',data:b,thumb:''})}).catch(function(){rErr('تعذّرت قراءة الملف.')});return}
   shrinkImage(f).then(function(r){
-    if(r.data.length*0.75>MAXB){rErr('الصورة كبيرة جداً. التقطي لقطة شاشة للوصل وارفعيها.');return}
+    if(r.data.length>(FS?440000:MAXB*1.34)){rErr('الصورة كبيرة جداً. التقطي لقطة شاشة للوصل وارفعيها.');return}
     r.name=f.name;setReceipt(r)}).catch(function(){rErr('تعذّرت قراءة الصورة. جرّبي صورة أخرى.');});
 };
 
@@ -572,7 +656,7 @@ $('go').onclick=function(){
     S.doneFlag=true;clearDraft();
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
   }).catch(function(e){showErr(e.message);
-    if(/مسبق|لم نجد|تم تثبيت/.test(e.message)){var p=normPhone($('phone').value);if(p)call('findMyBooking',p).then(setExisting).catch(function(){})}
+    if(/مسبق|لم نجد|تم تثبيت/.test(e.message)){if(FS)setExisting({id:'',status:'بانتظار التأكيد',service:'',date:'',time:''});else{var p=normPhone($('phone').value);if(p)call('findMyBooking',p).then(setExisting).catch(function(){})}}
     else if(/الوقت|متاحاً/.test(e.message)){S.time='';loadTimes()}})
   .then(function(){S.busy=false;applyMode()});
 };
