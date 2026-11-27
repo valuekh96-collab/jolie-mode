@@ -89,7 +89,9 @@ textarea{resize:vertical;min-height:84px}
 .exist b{display:block;font-family:Cairo,Tajawal,sans-serif;font-size:16px;margin-bottom:4px}
 .exist p{margin:4px 0;font-size:14.5px}
 .exist .mine{font-weight:700;color:var(--bronze-d)}
-.exist .again{margin-top:8px}
+.exist .how{margin-top:10px;font-weight:700}
+.cts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cts a{font:700 15px Cairo,sans-serif;color:var(--brown);background:#fff;border:1.5px solid var(--bronze);border-radius:10px;padding:7px 14px;text-decoration:none;direction:ltr}
 .lnk{background:none;border:0;padding:6px 2px;font:inherit;font-size:14px;color:var(--bronze-d);text-decoration:underline;cursor:pointer}
 .again{margin-top:18px;background:none;border:1.5px solid var(--bronze);color:var(--bronze-d);font:inherit;font-weight:700;border-radius:12px;padding:11px 22px;cursor:pointer}
 
@@ -250,7 +252,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
       <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
       <p class="hint err" id="pherr" style="display:none">اكتبي رقماً من 10 أرقام يبدأ بـ 09.</p>
-      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><button type="button" class="again" id="ex-edit">تعديل موعدي</button><button type="button" class="lnk" id="ex-cancel" style="display:none">إلغاء التعديل</button></div>
+      <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+9632152887" dir="ltr">215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
     </section>
@@ -433,13 +435,12 @@ function renderDep(){
   b.appendChild(el('b','',d.amt+' '+d.cur));
   if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' '+d.cur+' تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
 function update(){
-  var edit=S.mode==='edit',ph=normPhone($('phone').value);
-  var payOk=edit||S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
-  var ok=S.service&&S.date&&S.time&&ph&&payOk&&(edit?!!S.existing:(!S.existing&&$('name').value.trim().length>=2));
+  var ph=normPhone($('phone').value);
+  var payOk=S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
+  var ok=S.service&&S.date&&S.time&&ph&&payOk&&!S.existing&&$('name').value.trim().length>=2;
   $('go').disabled=!ok||S.busy;
   var txt=S.service?(S.service.name+(S.date?' · '+longDate(S.date):'')+(S.time?' · '+t12(S.time):'')):'اختاري خدمة للبدء';
-  if(S.existing&&!edit)txt=S.existing.status==='مثبّت'?'تم تثبيت حجزكِ':'لديكِ حجز مسبق بهذا الرقم، اضغطي «تعديل موعدي»';
-  else if(edit)txt='تعديل: '+txt;
+  if(S.existing)txt=S.existing.status==='مثبّت'?'تم تثبيت حجزكِ':'لديكِ حجز مسبق بهذا الرقم. للتعديل تواصلي مع الصالون';
   else if(S.service&&S.date&&S.time&&!S.pay)txt='اختاري طريقة الدفع لإكمال الطلب';
   else if(S.pay==='sham'&&!S.receipt&&S.service&&S.date&&S.time)txt='ارفعي صورة وصل الدفع لإرسال الطلب';
   $('sum').textContent=txt;
@@ -447,41 +448,27 @@ function update(){
 }
 function showErr(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
 function applyMode(){
-  var edit=S.mode==='edit',has=!!S.existing,st=has?S.existing.status:'',conf=st==='مثبّت';
+  var has=!!S.existing,st=has?S.existing.status:'',conf=st==='مثبّت';
   $('newonly').style.display=has?'none':'';$('noteWrap').style.display=has?'none':'';
-  $('s4').style.display=(has&&edit)||(has&&conf)?'none':'';
+  $('s4').style.display=has?'none':'';
   $('exist').style.display=has?'block':'none';
-  $('ex-edit').style.display=has&&!edit&&!conf?'':'none';$('ex-cancel').style.display=edit?'':'none';
   var cn=(S.setup&&S.setup.pay&&S.setup.pay.cashNote)||'';
-  var h='لديكِ موعد محجوز بهذا الرقم',p='لا يمكن حجز موعد جديد بنفس الرقم، لكن يمكنكِ تعديل موعدكِ (الخدمة أو التاريخ أو الوقت).';
-  if(edit){h='أنتِ الآن تعدّلين موعدكِ';p='اختاري الخدمة أو التاريخ أو الوقت الجديد ثم اضغطي «حفظ التعديل».'}
-  else if(conf){h='تم تثبيت حجزكِ 🤍';p='موعدكِ مؤكَّد. وللتعديل أو الاستفسار تواصلي معنا على واتساب.'}
-  else if(st==='بانتظار التأكيد'){h='طلبكِ قيد المراجعة';p='استلمنا وصل الدفع وسنرسل لكِ رسالة تأكيد على واتساب. ويمكنكِ تعديل الموعد قبل التثبيت.'}
-  else if(st==='بانتظار الحضور'){h='حجزكِ بانتظار حضوركِ';p=(cn?cn+' ':'')+'ويمكنكِ تعديل الموعد قبل التثبيت.'}
+  var h='لديكِ موعد محجوز بهذا الرقم',p='لا يمكن حجز موعد جديد بنفس الرقم.';
+  if(conf){h='تم تثبيت حجزكِ 🤍';p='موعدكِ مؤكَّد.'}
+  else if(st==='بانتظار التأكيد'){h='طلبكِ قيد المراجعة';p='استلمنا وصل الدفع وسنرسل لكِ رسالة تأكيد على واتساب.'}
+  else if(st==='بانتظار الحضور'){h='حجزكِ بانتظار حضوركِ';p=cn}
   $('ex-h').textContent=h;$('ex-p').textContent=p;
-  $('go').textContent=edit?'حفظ التعديل':'إرسال طلب الحجز';
+  $('go').textContent='إرسال طلب الحجز';
   if(has)$('ex-t').textContent=S.existing.service+' · '+longDate(S.existing.date)+' · '+t12(S.existing.time);
   update();
 }
-function setExisting(b){S.existing=b;if(!b)S.mode='new';applyMode()}
+function setExisting(b){S.existing=b;applyMode()}
 var lseq=0,lt;
 function phoneChanged(){
   clearTimeout(lt);var p=normPhone($('phone').value);
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
-function startEdit(){
-  var b=S.existing;if(!b)return;S.mode='edit';showErr('');
-  var svc=S.setup.services.filter(function(x){return x.name===b.service})[0];
-  S.service=svc||null;if(svc)S.cat=svc.category;renderCats();renderServices();
-  S.date=b.date;S.time=svc?b.time:'';
-  var p=parts(b.date);S.cm={y:p.y,m:p.m};$('picked').textContent=longDate(b.date);
-  $('s1').classList.add('done');$('s2').classList.remove('off');$('s3').classList.remove('off');
-  drawCal();if(S.service)loadTimes();applyMode();
-  setTimeout(function(){$('s1').scrollIntoView({behavior:'smooth',block:'start'})},60);
-}
-$('ex-edit').onclick=startEdit;
-$('ex-cancel').onclick=function(){S.mode='new';applyMode()};
 $('mine').onclick=function(){$('s3').classList.remove('off');$('s3').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){$('phone').focus()},400)};
 $('name').oninput=update;$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=$('phone').value.trim();$('pherr').style.display=v&&!normPhone(v)?'block':'none'};
@@ -540,7 +527,7 @@ var DK='jm_draft_v1',dt;
 function scheduleSave(){clearTimeout(dt);dt=setTimeout(saveDraft,350)}
 function saveDraft(){
   try{
-    if(S.mode==='edit'||S.existing||S.doneFlag||!S.service)return;
+    if(S.existing||S.doneFlag||!S.service)return;
     localStorage.setItem(DK,JSON.stringify({sid:S.service.id,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,
       pay:S.pay,txn:$('txn').value,key:S.key,ts:Date.now()}));
   }catch(e){}
@@ -568,16 +555,15 @@ $('clrDraft').onclick=function(){clearDraft();location.reload()};
 ['name','phone','note'].forEach(function(i){$(i).addEventListener('input',scheduleSave)});
 
 $('go').onclick=function(){
-  if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;var edit=S.mode==='edit';$('go').textContent=edit?'جارٍ الحفظ…':'جارٍ الإرسال…';
-  var req=edit?call('updateBooking',{id:S.existing.id,phone:$('phone').value,serviceId:S.service.id,date:S.date,time:S.time})
-    :call('bookAppointment',{serviceId:S.service.id,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
+  if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
+  var req=call('bookAppointment',{serviceId:S.service.id,date:S.date,time:S.time,name:$('name').value,phone:$('phone').value,note:$('note').value,key:S.key,
       pay:S.pay,txn:$('txn').value,receipt:S.pay==='sham'&&S.receipt?{name:S.receipt.name,mime:S.receipt.mime,data:S.receipt.data}:null});
   req.then(function(r){
     var cn=(S.setup.pay&&S.setup.pay.cashNote)||'';
-    $('dtitle').textContent=edit?'تم تعديل الموعد':(S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك');
-    $('dnote').textContent=edit?'حفظنا التعديل. بانتظاركِ في جولي مود 🤍':(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍');
+    $('dtitle').textContent=S.pay==='sham'?'تم استلام طلبك':'تم تسجيل طلبك';
+    $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 2152887 · 0966111899 · 0961110608';
     $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.deposit||r.price);
-    $('r-m').textContent=edit?'—':(S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ');
+    $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
     S.doneFlag=true;clearDraft();
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
   }).catch(function(e){showErr(e.message);
