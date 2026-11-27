@@ -407,8 +407,9 @@ function fsBook(d){
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
   var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),payChoice:fsStr(choice),payAmount:fsStr(payAmount),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
-  var writes=[{update:{name:fsDoc('bookings/'+phone),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
-  if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+phone),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});
+  var writes=[{update:{name:fsDoc('bookings/'+code),fields:fields},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]},
+    {update:{name:fsDoc('active/'+phone),fields:{code:fsStr(code)}}}];   // قفل «حجز واحد لكل رقم»
+  if(d.pay==='sham')writes.push({update:{name:fsDoc('receipts/'+code),fields:{code:fsStr(code),mime:fsStr(d.receipt.mime),data:fsStr(d.receipt.data)}}});
   return fsPost(fsDoc('').replace(/\/$/,'')+':commit',{writes:writes}).then(function(){fsPend(null);return rec},function(e){
     var p=fsPend();
     if(e.net){if(p){p.unknown=true;fsPend(p)}throw new Error('تعذّر الاتصال. تأكدي من الإنترنت وأعيدي الضغط، لن يتكرر حجزكِ.')}
