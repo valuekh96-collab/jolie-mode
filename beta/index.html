@@ -1611,7 +1611,7 @@ function buildRing(){
 function setOffer(s,nowSrv){
   S.offerFrom=s.offerFrom||0;S.offerEnd=s.offerEnd||0;S.offerTotal=Math.max(1,S.offerEnd-S.offerFrom);
   S.offerActive=S.offerEnd>0&&nowSrv>=S.offerFrom&&nowSrv<S.offerEnd;setBookOpen(S.offerEnd>0&&nowSrv>=S.offerFrom)}
-function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعار العرض';if(!S.bookOpen&&S.service){S.service=null;S.sel=[]}}
+function setBookOpen(v){S.bookOpen=!!v;document.body.classList.toggle('cat',!S.bookOpen);if(!S.bookOpen&&WIZ&&S.step>1&&typeof setStep==='function')setStep(1);var h=$('cathint');if(h)h.style.display=S.bookOpen?'none':'';var t=document.querySelector('#s1 h2');if(t&&t.lastChild)t.lastChild.textContent=S.bookOpen?'اختاري الخدمة':'خدماتنا وأسعار العرض';if(!S.bookOpen&&S.service){S.service=null;S.sel=[]}}
 function initOffer(){
   var offs=S.setup.services.filter(function(s){return s.offer>0&&s.price>0});
   if(!offs.length||!S.offerEnd){$('offer').style.display='none';S.offerActive=false;return}
@@ -1655,7 +1655,7 @@ function boot(s,t){
   if(t){var td=new Date(Date.now()+S.skew+3*3600000).toISOString().slice(0,10),span=dayDiff(s.today,s.lastDate);s.today=td;s.lastDate=shift(td,span)}
   S.cats=[];s.services.forEach(function(x){if(S.cats.indexOf(x.category)<0)S.cats.push(x.category)});S.cat=(WIZ&&S.bookOpen)?'':S.cats[0];
   initOffer();if($('offer').style.display!=='none'){tick();if(!S.tk)S.tk=setInterval(tick,1000)}
-  renderCats();renderServices();renderDates();renderPay();restoreDraft();renderLastBanner();update();booted=true;
+  renderCats();renderServices();renderDates();renderPay();if(S.bookOpen)restoreDraft();renderLastBanner();update();booted=true;
   if(WIZ&&S.bookOpen)setTimeout(function(){tip('start','أهلاً بكِ 🤍 اضغطي على أحد التصنيفات (الشعر، البشرة، الأظافر…) لتري خدماته، ويمكنكِ تصفّح كل التصنيفات.')},700)}
 function refresh(s){
   var keep=S.service&&S.service.id,keepSel=MULTI?S.sel.map(function(x){return x.id}):null;
