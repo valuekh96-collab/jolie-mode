@@ -82,6 +82,17 @@ section.done h2 .n{background:var(--bronze)}
 .c-in{width:min(100%,280px);font:inherit;font-size:18px;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--brown)}
 .c-in:focus{outline:2px solid var(--bronze);border-color:var(--bronze)}
 .c-msg{min-height:22px;font-size:14px;margin-top:6px;text-align:center}.c-msg.err{color:var(--err)}.c-msg.ok{color:var(--ok)}
+#c-svg{width:128px!important;flex:none}
+.c-row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
+.wheels{display:flex;gap:8px;flex:1;max-width:190px}
+.wh{flex:1;text-align:center}.wt{font-size:13px;color:var(--muted);margin-bottom:4px}
+.wbox{position:relative}
+.wbox:after{content:"";position:absolute;inset-inline:0;top:54px;height:42px;border-block:2px solid var(--bronze);border-radius:6px;pointer-events:none}
+.wl{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:54px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wl::-webkit-scrollbar{display:none}
+.wi{display:flex;align-items:center;justify-content:center;width:100%;height:42px;scroll-snap-align:center;border:0;background:none;font:700 17px Cairo,sans-serif;color:#9b8b78;cursor:pointer}
+.wi.on{color:var(--bronze-d);font-size:19px}
+#c-svg .cn{font-size:21px!important}
 .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
 .hint.err{color:var(--err)}
 label{display:block;font-weight:500;margin:12px 0 5px;font-size:15px}
@@ -916,7 +927,7 @@ function clockPaint(){
   h.setAttribute('transform','rotate('+(((H%12)+M/60)*30)+')');m.setAttribute('transform','rotate('+(M*6)+')');
   svg.setAttribute('class',t?'on':'');
   if(t){ro.textContent=t12(t);ro.className='c-read ok'}else{ro.textContent='حرّكي العقارب';ro.className='c-read'}
-  svg.setAttribute('aria-label',t?'الوقت المختار '+t12(t):'ساعة لاختيار الموعد')}
+  svg.setAttribute('aria-label',t?'الوقت المختار '+t12(t):'ساعة لاختيار الموعد');wheelsSync()}
 function clockSet(hour12,minute,mode){
   var cur=S.time||CLK.list[0]||fromMin(CLK.lo),cm=toMin(cur),H=hh24(cur),M=mm(cur),pm=H>=12,i,v;
   if(mode==='h'){
@@ -961,25 +972,48 @@ function typedApply(){
     msg.textContent='تم اختيار '+t12(S.time);msg.className='c-msg ok';return}
   var tg=(p.pm||p.am||p.h>=13)?want[0]*60+p.m:((p.h%12)+12)*60+p.m,bm=Math.max(CLK.lo,Math.min(CLK.hi,tg));
   msg.className='c-msg err';msg.textContent='هذا الوقت خارج الأوقات المتاحة هذا اليوم'+(CLK.hi>=CLK.lo?'، المتاح من '+t12(fromMin(CLK.lo))+' إلى '+t12(fromMin(CLK.hi)):'');}
+var WHP=false,whT={};
+function hLabel(h){var x=h%12||12;return x+' '+(h>=12?'م':'ص')}
+function wheelScroll(box,item){WHP=true;box.scrollTo({top:item.offsetTop-box.offsetTop+0-54+0,behavior:'auto'});setTimeout(function(){WHP=false},250)}
+function wheelsSync(){
+  var hb=$('wl-h'),mb=$('wl-m');if(!hb||!mb)return;
+  var cur=S.time?toMin(S.time):-1,H=cur<0?-1:Math.floor(cur/60),M=cur<0?-1:cur%60;
+  [].forEach.call(hb.children,function(b){b.classList.toggle('on',+b.dataset.v===H)});
+  if(H>=0&&mb.dataset.h!==String(H)){
+    mb.innerHTML='';mb.dataset.h=String(H);
+    for(var k=0;k<60;k+=5)if(okMin(H*60+k)){(function(k){var b=el('button','wi',('0'+k).slice(-2));b.type='button';b.dataset.v=k;b.onclick=function(){wheelPick(H,k,true)};mb.appendChild(b)})(k)}}
+  [].forEach.call(mb.children,function(b){b.classList.toggle('on',+b.dataset.v===M)});
+  var ah=[].filter.call(hb.children,function(b){return b.classList.contains('on')})[0],am=[].filter.call(mb.children,function(b){return b.classList.contains('on')})[0];
+  if(ah)wheelScroll(hb,ah);if(am)wheelScroll(mb,am)}
+function wheelPick(h,m,fromTap){
+  var v=h*60+m;if(!okMin(v)){var bd=99,best=-1;for(var i=0;i<60;i++){if(okMin(h*60+i)&&Math.abs(i-m)<bd){bd=Math.abs(i-m);best=h*60+i}}if(best<0)return;v=best}
+  pickTime(fromMin(v),true)}
+function wheelBind(box,kind){
+  box.addEventListener('scroll',function(){
+    if(WHP)return;clearTimeout(whT[kind]);
+    whT[kind]=setTimeout(function(){
+      var mid=box.scrollTop+box.clientHeight/2,best=null,bd=1e9;
+      [].forEach.call(box.children,function(b){var c=b.offsetTop-box.offsetTop+b.offsetHeight/2,d=Math.abs(c-mid);if(d<bd){bd=d;best=b}});
+      if(!best)return;var v=+best.dataset.v,cur=S.time?toMin(S.time):-1;
+      if(kind==='h')wheelPick(v,cur<0?0:cur%60);else{var H=cur<0?+$('wl-m').dataset.h:Math.floor(cur/60);if(!isNaN(H)&&H>=0)wheelPick(H,v)}},140)})}
 function drawClock(list){
   var box=$('clockbox');if(!box)return;CLK.list=list;
-  var ns='http://www.w3.org/2000/svg',nums='',ticks='',i;
+  var nums='',ticks='',i;
   for(i=1;i<=12;i++){
-    var a=i*Math.PI/6,x=Math.sin(a)*78,y=-Math.cos(a)*78,has=false;for(var q=0;q<24;q++)if(q%12===i%12)for(var k2=0;k2<60;k2+=5)if(okMin(q*60+k2))has=true;
-    nums+='<text x="'+x.toFixed(1)+'" y="'+(y+6).toFixed(1)+'" text-anchor="middle" class="cn'+(has?'':' off')+'">'+i+'</text>'}
+    var a=i*Math.PI/6,x=Math.sin(a)*80,y=-Math.cos(a)*80;
+    nums+='<text x="'+x.toFixed(1)+'" y="'+(y+7).toFixed(1)+'" text-anchor="middle" class="cn">'+i+'</text>'}
   for(i=0;i<60;i++){var b=i*Math.PI/30,big=i%5===0;
-    ticks+='<line x1="'+(Math.sin(b)*(big?99:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?99:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
+    ticks+='<line x1="'+(Math.sin(b)*(big?98:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?98:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
+  var hours='';for(var h=0;h<24;h++){var any=false;for(var k=0;k<60;k+=5)if(okMin(h*60+k))any=true;if(any)hours+='<button type="button" class="wi" data-v="'+h+'">'+hLabel(h)+'</button>'}
   box.innerHTML='<div class="c-wrap"><div class="c-read" id="c-read" aria-live="polite"></div>'
+   +'<div class="c-row"><div class="wheels"><div class="wh"><div class="wt">الساعة</div><div class="wbox"><div class="wl" id="wl-h">'+hours+'</div></div></div>'
+   +'<div class="wh"><div class="wt">الدقيقة</div><div class="wbox"><div class="wl" id="wl-m" data-h=""></div></div></div></div>'
    +'<svg id="c-svg" viewBox="-120 -120 240 240" role="slider" tabindex="0" aria-label="ساعة لاختيار الموعد">'
    +'<circle r="116" class="face"/><circle r="110" class="rim"/>'+ticks+nums
-   +'<text x="0" y="-60" text-anchor="middle" class="mm">00</text><text x="0" y="68" text-anchor="middle" class="mm">30</text><text x="62" y="3" text-anchor="middle" class="mm">15</text><text x="-62" y="3" text-anchor="middle" class="mm">45</text>'
-   +'<g id="c-hr"><line x1="0" y1="8" x2="0" y2="-46" class="hand hr"/><circle cx="0" cy="-46" r="6" class="knob hk"/></g>'
-   +'<g id="c-mn"><line x1="0" y1="14" x2="0" y2="-68" class="hand mn"/><circle cx="0" cy="-68" r="6" class="knob mk"/></g>'
-   +'<circle r="7" class="cap"/></svg>'
-   +'<p class="c-help">اسحبي <b>العقرب القصير</b> لاختيار الساعة، و<b>الطويل</b> للدقائق (أي دقيقة تناسبكِ)</p>'
-   +'<label class="c-lb" for="c-in">أو اكتبي الوقت بنفسكِ</label>'
-   +'<input id="c-in" class="c-in" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 3:30 م" dir="rtl">'
-   +'<div id="c-msg" class="c-msg" aria-live="polite"></div></div>';
+   +'<g id="c-hr"><line x1="0" y1="8" x2="0" y2="-46" class="hand hr"/><circle cx="0" cy="-46" r="7" class="knob hk"/></g>'
+   +'<g id="c-mn"><line x1="0" y1="14" x2="0" y2="-70" class="hand mn"/><circle cx="0" cy="-70" r="7" class="knob mk"/></g>'
+   +'<circle r="8" class="cap"/></svg></div>'
+   +'<p class="c-help">مرّري العمودين لاختيار الساعة والدقيقة، أو حرّكي عقارب الساعة بإصبعكِ</p></div>';
   var svg=$('c-svg');
   svg.addEventListener('pointerdown',function(ev){
     var p=clockPoint(ev,svg);CLK.mode=p.r<56?'h':'m';CLK.drag=true;
@@ -991,53 +1025,9 @@ function drawClock(list){
     var k=ev.key,cu=S.time?toMin(S.time):CLK.lo-5;
     if(k==='ArrowUp'||k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'){
       ev.preventDefault();var n=cu+((k==='ArrowUp'||k==='ArrowRight')?5:-5);if(okMin(n))pickTime(fromMin(n),true)}});
-  var inp=$('c-in'),msg=$('c-msg');if(!inp)return;var raw=inp.value;
-  if(!raw.trim()){msg.textContent='';msg.className='c-msg';return}
-  var p=parseTypedTime(raw);
-  if(!p){msg.textContent='اكتبي الوقت مثل: 3:30 م';msg.className='c-msg err';return}
-  var want=[];
-  if(p.h>=13||p.h===0)want=[p.h%24];
-  else if(p.pm)want=[p.h===12?12:p.h+12];
-  else if(p.am)want=[p.h===12?0:p.h];
-  else want=[p.h,(p.h+12)%24];
-  var hit=want.filter(function(h){return okMin(h*60+p.m)});
-  if(hit.length){var pref=hit.filter(function(h){return h>=12});var hx=(!p.am&&!p.pm&&pref.length&&p.h<9)?pref[0]:hit[0];pickTime(fromMin(hx*60+p.m),true);
-    msg.textContent='تم اختيار '+t12(S.time);msg.className='c-msg ok';return}
-  var tg=(p.pm||p.am||p.h>=13)?want[0]*60+p.m:((p.h%12)+12)*60+p.m,bm=Math.max(CLK.lo,Math.min(CLK.hi,tg));
-  msg.className='c-msg err';msg.textContent='هذا الوقت خارج الأوقات المتاحة هذا اليوم'+(CLK.hi>=CLK.lo?'، المتاح من '+t12(fromMin(CLK.lo))+' إلى '+t12(fromMin(CLK.hi)):'');}
-function drawClock(list){
-  var box=$('clockbox');if(!box)return;CLK.list=list;
-  var ns='http://www.w3.org/2000/svg',nums='',ticks='',i;
-  for(i=1;i<=12;i++){
-    var a=i*Math.PI/6,x=Math.sin(a)*78,y=-Math.cos(a)*78,has=false;for(var q=0;q<24;q++)if(q%12===i%12)for(var k2=0;k2<60;k2+=5)if(okMin(q*60+k2))has=true;
-    nums+='<text x="'+x.toFixed(1)+'" y="'+(y+6).toFixed(1)+'" text-anchor="middle" class="cn'+(has?'':' off')+'">'+i+'</text>'}
-  for(i=0;i<60;i++){var b=i*Math.PI/30,big=i%5===0;
-    ticks+='<line x1="'+(Math.sin(b)*(big?99:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?99:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
-  box.innerHTML='<div class="c-wrap"><div class="c-read" id="c-read" aria-live="polite"></div>'
-   +'<svg id="c-svg" viewBox="-120 -120 240 240" role="slider" tabindex="0" aria-label="ساعة لاختيار الموعد">'
-   +'<circle r="116" class="face"/><circle r="110" class="rim"/>'+ticks+nums
-   +'<text x="0" y="-60" text-anchor="middle" class="mm">00</text><text x="0" y="68" text-anchor="middle" class="mm">30</text><text x="62" y="3" text-anchor="middle" class="mm">15</text><text x="-62" y="3" text-anchor="middle" class="mm">45</text>'
-   +'<g id="c-hr"><line x1="0" y1="8" x2="0" y2="-46" class="hand hr"/><circle cx="0" cy="-46" r="6" class="knob hk"/></g>'
-   +'<g id="c-mn"><line x1="0" y1="14" x2="0" y2="-68" class="hand mn"/><circle cx="0" cy="-68" r="6" class="knob mk"/></g>'
-   +'<circle r="7" class="cap"/></svg>'
-   +'<p class="c-help">اسحبي <b>العقرب القصير</b> لاختيار الساعة، و<b>الطويل</b> للدقائق (أي دقيقة تناسبكِ)</p>'
-   +'<label class="c-lb" for="c-in">أو اكتبي الوقت بنفسكِ</label>'
-   +'<input id="c-in" class="c-in" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 3:30 م" dir="rtl">'
-   +'<div id="c-msg" class="c-msg" aria-live="polite"></div></div>';
-  var svg=$('c-svg');
-  svg.addEventListener('pointerdown',function(ev){
-    var p=clockPoint(ev,svg);CLK.mode=p.r<56?'h':'m';CLK.drag=true;
-    try{svg.setPointerCapture(ev.pointerId)}catch(e){}
-    ev.preventDefault();clockMove(ev)});
-  svg.addEventListener('pointermove',function(ev){if(CLK.drag)clockMove(ev)});
-  var end=function(){CLK.drag=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-  svg.addEventListener('keydown',function(ev){
-    var k=ev.key,l=CLK.list,i=S.time?l.indexOf(S.time):-1;
-    if(k==='ArrowUp'||k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'){
-      ev.preventDefault();var d=(k==='ArrowUp'||k==='ArrowRight')?1:-1;i=i<0?(d>0?0:l.length-1):Math.max(0,Math.min(l.length-1,i+d));pickTime(l[i],true)}});
-  var inp=$('c-in');inp.addEventListener('input',typedApply);inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();typedApply();inp.blur()}});
+  [].forEach.call($('wl-h').children,function(b){b.onclick=function(){var cur=S.time?toMin(S.time):-1;wheelPick(+b.dataset.v,cur<0?0:cur%60)}});
+  wheelBind($('wl-h'),'h');wheelBind($('wl-m'),'m');
   clockPaint()}
-
 function normPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[\s()+.\-]/g,'').replace(/^00/,'');
   if(p.indexOf('963')===0)p='0'+p.slice(3);if(/^9\d{8}$/.test(p))p='0'+p;return /^09\d{8}$/.test(p)?p:''}
 function priceNow(s){
