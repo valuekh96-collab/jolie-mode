@@ -74,7 +74,7 @@ function fsBook(d){
   if(parts.length>2||parts.some(function(p){return !p})||(parts.length===2&&parts[0].id===parts[1].id))return bad('هذه الخدمة لم تعد متاحة. حدّثي الصفحة.');
   var svc=parts[0],svc2=parts[1]||null;
   var date2=svc2&&d.date2?String(d.date2):'',time2=svc2&&d.date2?String(d.time2||''):'';
-  if(date2&&(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(date2)||!/^[0-9]{2}:(00|30)$/.test(time2)))return bad('اختاري موعد الخدمة الثانية.');
+  if(date2&&(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(date2)||!/^[0-9]{2}:[0-5][0-9]$/.test(time2)))return bad('اختاري موعد الخدمة الثانية.');
   var pcf=(S.setup&&S.setup.pay)||{};
   if(d.pay==='cash'){var cf=pcf.cashFrom||'',ct=pcf.cashTo||'';
     if(cf&&(String(d.date)<cf||(date2&&date2<cf)))return bad('موعدكِ يسبق أول يوم لتثبيت الحجز في الصالون. اختاري شام كاش أو موعداً بعد ذلك.');

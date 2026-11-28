@@ -120,7 +120,7 @@ const bad = {
   'status sham for cash': () => book(anon(), booking({ status: 'بانتظار التأكيد' })),
   'time before opening': () => book(anon(), booking({ time: '09:00' })),
   'time after closing': () => book(anon(), booking({ time: '20:00' })),
-  'time off the half hour': () => book(anon(), booking({ time: '10:15' })),
+  'time minutes out of range': () => book(anon(), booking({ time: '10:75' })),
   'date in the past': () => book(anon(), booking({ date: day(-1) })),
   'date malformed': () => book(anon(), booking({ date: '2026/12/01' })),
   'date impossible month': () => book(anon(), booking({ date: '2026-13-01' })),
@@ -164,6 +164,7 @@ await t('cash after the in-salon days ended is refused', (async () => { await re
 await t('shamcash still works after those days', (async () => { await reset(payOver({ cashFrom: day(-3), cashTo: day(-1) })); await assertSucceeds(book(anon(), sham({ date: day(3) }), receipt())); })());
 await t('no window configured: cash is unrestricted', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(1) }))); })());
 await t('accepted: today as the date', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(0), time: '19:30' }))); })());
+await t('accepted: flexible time 15:15', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ time: '15:15' }))); })());
 await t('accepted: first slot 09:30', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ time: '09:30' }))); })());
 
 // الحجز مغلق قبل العرض
