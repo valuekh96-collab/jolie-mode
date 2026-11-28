@@ -518,6 +518,20 @@ body.fin .stepstrip{display:none}
 .wsp.w1{top:12px;inset-inline-start:16px}.wsp.w2{top:46px;inset-inline-end:14px;animation-delay:.8s;font-size:24px}.wsp.w3{bottom:20px;inset-inline-start:22px;animation-delay:1.5s}
 @keyframes wfloat{50%{transform:translateY(-8px) rotate(10deg)}}
 body.wiz.cat .stepstrip{display:none}
+.swh{position:absolute;inset-inline:0;top:34px;height:80px;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.swh .fg{font-size:38px;line-height:1;filter:drop-shadow(0 6px 8px rgba(80,50,25,.45));animation:swfinger 1.7s ease-in-out infinite}
+.swh .sw{margin-top:2px;padding:1px 10px;border-radius:10px;background:var(--bronze);color:#fff;font:700 12px Cairo,sans-serif;animation:swfade 1.7s ease-in-out infinite}
+@keyframes swfinger{0%{transform:translateY(34px);opacity:0}15%{opacity:1}50%{transform:translateY(-26px);opacity:1}85%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+@keyframes swfade{0%,100%{opacity:.2}50%{opacity:1}}
+.wheels{position:relative}
+.wbox:before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;box-shadow:inset 0 22px 18px -14px #fff,inset 0 -22px 18px -14px #fff;z-index:2}
+.sdcue{position:fixed;inset-inline:0;margin:0 auto;width:max-content;bottom:122px;z-index:8;display:flex;flex-direction:column;align-items:center;gap:0;border:0;background:rgba(59,42,34,.92);color:#fff;border-radius:22px;padding:6px 18px 0;font:700 13px Cairo,sans-serif;box-shadow:0 8px 20px rgba(40,25,15,.4);cursor:pointer;animation:sdbob 1.5s ease-in-out infinite}
+.sdcue i{font-style:normal;font-size:26px;line-height:.7;margin-top:-2px;color:#ffd9a0}
+@keyframes sdbob{50%{transform:translateY(6px)}}
+body.fin .sdcue{bottom:24px}
+#p2msg:not([style*="display: none"])~#phok{display:none!important}
+#wa-fab{display:none!important}
+body.fin #wa-fab{display:flex!important}
 .hint.ok{color:#2f6a3a;font-weight:700}
 .walbox{margin:12px 0 0}
 .walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
@@ -635,13 +649,14 @@ body.cat #s1 h2 .n{display:none}
       <div id="cashnote2" class="cashnote2" style="display:none"></div>
       <h4 class="pstep" style="margin-top:4px"><i>1</i>اختاري اليوم</h4><div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
       <p class="picked" id="picked"></p>
-      <h4 class="pstep" id="timehead"><i>2</i>اختاري الساعة</h4><div id="clockbox"></div><button type="button" id="timepill" class="timepill" style="display:none">اختاري الساعة ↓</button><div id="times" class="times" hidden></div><p id="thint" class="hint"></p>
+      <h4 class="pstep" id="timehead"><i>2</i>اختاري الساعة</h4><div id="clockbox"></div><button type="button" id="sdcue" class="sdcue" style="display:none" aria-label="تابعي للأسفل"><span>تابعي للأسفل</span><i>⌄</i></button><button type="button" id="timepill" class="timepill" style="display:none">اختاري الساعة ↓</button><div id="times" class="times" hidden></div><p id="thint" class="hint"></p>
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
       <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint" id="phnote" style="display:none">لكل حجز رقم واتساب مختلف. لحجز قريبة أو صديقة استخدمي رقمها.</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
+      <label for="phone2">أعيدي كتابة رقم الواتساب للتأكيد <span>(حتى لا يحدث خطأ)</span></label><input id="phone2" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
+      <p class="hint" id="p2msg" style="display:none"></p><p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint" id="phnote" style="display:none">لكل حجز رقم واتساب مختلف. لحجز قريبة أو صديقة استخدمي رقمها.</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
       <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
@@ -1047,7 +1062,8 @@ function syncSlot(){S.slots[S.cur]={date:S.date,time:S.time}}
 function slotOk(x){return !!(x&&x.date&&x.time)}
 function slotsOk(){syncSlot();if(!slotOk(S.slots[0]))return false;return !(S.split&&S.service&&S.service.combo)||slotOk(S.slots[1])}
 function payComplete(){return S.pay==='cash'||(S.pay==='sham'&&!!S.receipt&&payChosen())}
-function stepOk(n){if(n===1)return !!S.service;if(n===2)return slotsOk();if(n===3)return nameOk()&&!!normPhone($('phone').value)&&!S.existing;if(n===4)return payComplete();return false}
+function phoneMatch(){var a=normPhone($('phone').value),b=normPhone($('phone2').value);return !!a&&a===b}
+function stepOk(n){if(n===1)return !!S.service;if(n===2)return slotsOk();if(n===3)return nameOk()&&!!normPhone($('phone').value)&&(S.existing||phoneMatch())&&!S.existing;if(n===4)return payComplete();return false}
 function maxStep(){var n=1;while(n<4&&stepOk(n))n++;return n}
 function renderSteps(){
   var box=$('steps'),m=maxStep();box.innerHTML='';
@@ -1199,12 +1215,12 @@ function okMin(n){return n>=CLK.lo&&n<=CLK.hi}
 function clockClear(){var c=$('clockbox');if(c)c.innerHTML=S.date?'':'<div class="c-ph"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg><span>بعد اختيار اليوم تظهر هنا الساعة لتحديد وقت موعدكِ</span></div>';CLK.list=[];CLK.hi=-1}
 function hh24(t){return +t.slice(0,2)}
 function mm(t){return +t.slice(3,5)}
-function pickTime(t,quiet){
+function pickTime(t,quiet){hideSwh();
   S.time=t;var box=$('times');[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x.dataset.t===t)});
   if(WIZ){syncSlot();scheduleSave();update();if(S.split)renderSlotbar();clockPaint();return}
   $('s2').classList.add('done');$('s3').classList.remove('off');$('s4').classList.remove('off');scheduleSave();update();clockPaint();
   if(!quiet)setTimeout(function(){$('s3').scrollIntoView({behavior:'smooth',block:'start'})},60)}
-function clockPaint(){
+function clockPaint(){if(S.time)hideSwh();
   var h=$('c-hr'),m=$('c-mn'),ro=$('c-read'),svg=$('c-svg');if(!h||!ro)return;
   var t=S.time,base=t||CLK.list[0]||'10:00',H=hh24(base),M=mm(base);
   h.setAttribute('transform','rotate('+(((H%12)+M/60)*30)+')');m.setAttribute('transform','rotate('+(M*6)+')');
@@ -1280,6 +1296,7 @@ function wheelBind(box,kind){
       [].forEach.call(box.children,function(b){var c=b.offsetTop-box.offsetTop+b.offsetHeight/2,d=Math.abs(c-mid);if(d<bd){bd=d;best=b}});
       if(!best)return;var v=+best.dataset.v,cur=S.time?toMin(S.time):-1;
       if(kind==='h')wheelPick(v,cur<0?0:cur%60);else{var H=cur<0?+$('wl-m').dataset.h:Math.floor(cur/60);if(!isNaN(H)&&H>=0)wheelPick(H,v)}box._act=0},140)})}
+function hideSwh(){var h=$('swh');if(h)h.style.display='none'}
 function drawClock(list){
   var box=$('clockbox');if(!box)return;CLK.list=list;
   var nums='',ticks='',i;
@@ -1290,7 +1307,7 @@ function drawClock(list){
     ticks+='<line x1="'+(Math.sin(b)*(big?98:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?98:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
   var hours='';for(var h=0;h<24;h++){var any=false;for(var k=0;k<60;k+=5)if(okMin(h*60+k))any=true;if(any)hours+='<button type="button" class="wi" data-v="'+h+'">'+hLabel(h)+'</button>'}
   box.innerHTML='<div class="c-wrap"><div class="c-read" id="c-read" aria-live="polite"></div>'
-   +'<div class="c-row"><div class="wheels"><div class="wh"><div class="wt">الساعة</div><div class="wbox"><div class="wl" id="wl-h">'+hours+'</div></div></div>'
+   +'<div class="c-row"><div class="wheels"><div class="wh"><div class="wt">الساعة</div><div class="wbox"><div class="wl" id="wl-h">'+hours+'</div><div class="swh" id="swh" aria-hidden="true"><span class="fg">👆</span><span class="sw">اسحبي</span></div></div></div>'
    +'<div class="wh"><div class="wt">الدقيقة</div><div class="wbox"><div class="wl" id="wl-m" data-h=""></div></div></div></div>'
    +'<svg id="c-svg" viewBox="-120 -120 240 240" role="slider" tabindex="0" aria-label="ساعة لاختيار الموعد">'
    +'<circle r="116" class="face"/><circle r="110" class="rim"/>'+ticks+nums
@@ -1310,7 +1327,7 @@ function drawClock(list){
     if(k==='ArrowUp'||k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'){
       ev.preventDefault();var n=cu+((k==='ArrowUp'||k==='ArrowRight')?5:-5);if(okMin(n))pickTime(fromMin(n),true)}});
   [].forEach.call($('wl-h').children,function(b){b.onclick=function(){var cur=S.time?toMin(S.time):-1;wheelPick(+b.dataset.v,cur<0?0:cur%60)}});
-  wheelBind($('wl-h'),'h');wheelBind($('wl-m'),'m');
+  wheelBind($('wl-h'),'h');wheelBind($('wl-m'),'m');['touchstart','pointerdown','wheel','mousedown'].forEach(function(ev){box.addEventListener(ev,hideSwh,{passive:true,capture:true})});
   clockPaint()}
 function normPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[\s()+.\-]/g,'').replace(/^00/,'');
   if(p.indexOf('963')===0)p='0'+p.slice(3);if(/^9\d{8}$/.test(p))p='0'+p;return /^09\d{8}$/.test(p)?p:''}
@@ -1402,7 +1419,15 @@ function renderPayAmt(){
     i.oninput=function(){S.payCustom=Math.round(Number(i.value))||0;update()};box.appendChild(i);box.appendChild(el('div','hint',fixed?('لا يقل عن '+unitAmt(ei.min,ei.k)+' ولا يزيد عن '+unitAmt(ei.tot,ei.k)+'.'):('لا يقل عن '+unitAmt(ei.min,ei.k)+'.')))}}
 var QRDONE=0,CPDONE=0;
 var CVIS=false,cvObs=null;
-function timePill(){
+function sdCue(){
+  var c=$('sdcue');if(!c)return;
+  var rest=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight);
+  var tp=$('timepill'),tpOn=tp&&tp.style.display!=='none';
+  var show=WIZ&&!document.body.classList.contains('cat')&&rest>150&&!tpOn;
+  c.style.display=show?'':'none'}
+window.addEventListener('scroll',function(){sdCue()},{passive:true});window.addEventListener('resize',function(){sdCue()});
+setInterval(sdCue,700);
+function timePill(){sdCue();
   var p=$('timepill');if(!p)return;
   if(!cvObs&&window.IntersectionObserver&&$('clockbox')){cvObs=new IntersectionObserver(function(en){CVIS=en[0].isIntersecting;timePill()},{threshold:.35});cvObs.observe($('clockbox'))}
   var show=!!(WIZ&&S.step===2&&S.date&&!S.time&&CLK.hi>=CLK.lo&&!CVIS);
@@ -1435,7 +1460,7 @@ function update(){pingRefresh();
     if(n===1){if(!S.sel.length)sm.textContent='اختاري خدمة للبدء';
       else{sm.appendChild(el('b','',S.sel.length===1?'خدمة واحدة':'خدمتان'));sm.appendChild(document.createTextNode(' · '+withCur(priceNow(S.service))+' '));var lk=el('button','lnk','عرض / تعديل');lk.type='button';lk.onclick=selSheet;sm.appendChild(lk)}}
     else if(n===2){var sl=S.slots;sm.textContent=slotOk(sl[0])?((S.split?'الأولى: ':'')+longDate(sl[0].date)+' · '+t12(sl[0].time)+(S.split&&slotOk(sl[1])?' | الثانية: '+longDate(sl[1].date)+' · '+t12(sl[1].time):'')):(S.date?'الآن اختاري الساعة ⏰':'اختاري اليوم ثم الساعة')}
-    else if(n===3)sm.textContent=S.existing?txt:(!nameOk()?'اكتبي اسمكِ':!normPhone($('phone').value)?'اكتبي رقم واتساب صحيحاً':'بياناتكِ جاهزة ✓');
+    else if(n===3)sm.textContent=S.existing?txt:(!nameOk()?'اكتبي اسمكِ':!normPhone($('phone').value)?'اكتبي رقم واتساب صحيحاً':!phoneMatch()?'أعيدي كتابة الرقم للتأكيد':'بياناتكِ جاهزة ✓');
     else sm.textContent=txt;
     document.body.classList.toggle('nobar',n===1&&!S.service);
     $('wz-next').textContent=['','اختاري الموعد','أدخلي بياناتكِ','اختاري طريقة الدفع'][n]||'متابعة';
@@ -1462,7 +1487,15 @@ function applyMode(){
 }
 function setExisting(b){S.existing=b;applyMode()}
 var lseq=0,lt;
-function phoneChanged(){
+function phone2Msg(){
+  var m=$('p2msg'),v=$('phone2').value;if(!m)return;
+  var c=cleanPhone(v);if(c!==v)$('phone2').value=c;
+  if(!c){m.style.display='none';return}
+  m.style.display='block';
+  if(phoneMatch()){m.className='hint ok';m.textContent='✓ الرقمان متطابقان'}
+  else if(normPhone(c)||c.replace(/\D/g,'').length>=10){m.className='hint err';m.textContent='الرقمان غير متطابقين، تأكدي من الكتابة'}
+  else{m.className='hint';m.textContent='أكملي كتابة الرقم…'}}
+function phoneChanged(){phone2Msg();
   var ph=$('phone'),c=cleanPhone(ph.value);if(c!==ph.value)ph.value=c;
   var ok=!!normPhone(c);$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
   if(!ok&&c.replace(/\D/g,'').length>=10)$('pherr').style.display='block';
@@ -1470,7 +1503,7 @@ function phoneChanged(){
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
-$('name').oninput=function(){nameHint();update()};$('phone').oninput=phoneChanged;
+$('name').oninput=function(){nameHint();update()};$('phone2').oninput=function(){phone2Msg();update()};$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=cleanPhone(this.value),n=normPhone(v);if(n){this.value=n;$('pherr').style.display='none';$('phok').style.display='block'}else{$('phok').style.display='none';$('pherr').style.display=v?'block':'none'}update()};
 $('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();$('nmerr').style.display=this.value&&this.value.length<2?'block':(this.value?'none':'block');update()};
 $('name').addEventListener('input',function(){$('nmerr').style.display='none'});
@@ -1572,6 +1605,7 @@ $('clrDraft').onclick=function(){clearDraft();location.reload()};
 ['name','phone','note'].forEach(function(i){$(i).addEventListener('input',scheduleSave)});
 
 $('wa-fab').onclick=function(){waSheet()};
+$('sdcue').onclick=function(){window.scrollBy({top:Math.round(window.innerHeight*.6),behavior:'smooth'})};
 $('timepill').onclick=function(){$('clockbox').scrollIntoView({behavior:'smooth',block:'center'})};$('wz-next').onclick=goNext;$('wz-back').onclick=function(){setStep(S.step-1)};
 $('go').onclick=function(){
   if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
