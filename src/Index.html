@@ -441,6 +441,8 @@ body.wiz .wrap{padding-bottom:120px}
 .qrcard{border:0;border-radius:22px;padding:16px;background:linear-gradient(180deg,#fffdf8,#f7ecd8);box-shadow:inset 0 0 0 1.5px #e3c9a0,0 14px 28px -20px rgba(80,55,35,.7)}
 .qrimg{border:0;box-shadow:0 8px 20px -10px rgba(40,25,15,.45);border-radius:18px;padding:8px}
 .qrbtn button{border-radius:12px;font-weight:600;padding:9px 18px;background:#fff;box-shadow:0 3px 8px rgba(80,55,35,.12);border:1.5px solid #e6d6ba}
+#qrcopy,#qrsave,#qrzoom{white-space:nowrap}
+.qrbtn{gap:6px}.qrbtn button{padding:9px 11px!important;font-size:13px!important}
 #qrsave{background:linear-gradient(180deg,#b88a5a,#8f6638)!important;color:#fff!important;border-color:transparent!important}
 .drop{border-radius:20px;border:2.5px dashed var(--bronze);background:linear-gradient(180deg,#fffaf0,#fbf0dc);padding:26px 14px;transition:background .2s,transform .15s}
 .drop:active{transform:scale(.99)}
@@ -675,7 +677,7 @@ body.cat #s1 h2 .n{display:none}
         <div id="shamPay" style="display:none">
         <h4 class="pstep"><i>2</i>افتحي شام كاش أو احفظي الرمز</h4><p class="ptitle">افتحي تطبيق شام كاش من هاتفكِ وحوّلي <em id="amt"></em></p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
-          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">احفظي رمز الدفع</button><button type="button" id="qrcopy" style="display:none">نسخ معرّف الدفع</button></div></div>
+          <div class="qrbtn"><button type="button" id="qrzoom" aria-label="تكبير الرمز" title="تكبير">🔍</button><button type="button" id="qrsave">احفظي رمز الدفع</button><button type="button" id="qrcopy" style="display:none" aria-label="نسخ معرّف الدفع">نسخ المعرّف</button></div></div>
         <div id="walbox" class="walbox"></div>
         <p class="appnote">بعد التحويل من تطبيق شام كاش ارجعي إلى هذه الصفحة وارفعي صورة الوصل. بياناتكِ محفوظة تلقائياً، ولن تضيع إن غادرتِ الصفحة لتفتحي التطبيق.</p>
         <h4 class="pstep" style="margin-top:20px"><i>3</i>ارفعي الوصل</h4><label>صورة وصل التحويل <span>(مطلوبة)</span></label>
@@ -1449,7 +1451,7 @@ function renderOsum(){
   rows.forEach(function(r){var d=el('div','or');d.appendChild(el('span','',r[0]));d.appendChild(el('b','',r[1]));b.appendChild(d)})}
 function pingRefresh(){renderOsum();timePill();
   var d=document.querySelector('label.drop');if(d)d.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!S.receipt&&S.step===4));
-  var q=$('qrsave');if(q)q.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!QRDONE&&S.step===4));
+  
   var c=$('qrcopy');if(c)c.classList.toggle('ping2',!!(WIZ&&!CPDONE&&S.step===4&&c.style.display!=='none'))}
 function update(){pingRefresh();
   var ph=normPhone($('phone').value);
