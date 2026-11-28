@@ -353,6 +353,12 @@ body.wiz .wrap{padding-bottom:190px}
 .selrow b{font-size:15px}.selrow button{flex:none;font:inherit;border:0;background:#f3e6d2;color:var(--brown);border-radius:10px;padding:6px 12px;cursor:pointer}
 .cats{scroll-margin-top:96px}
 /* ===== تحسينات: الهاتف، الدفع، الوصل، بطاقة الحجز، واتساب ===== */
+.must{display:inline-block;background:#b5655a;color:#fff;font-size:12px;padding:1px 9px;border-radius:10px;margin-inline-start:6px;vertical-align:middle}
+.nmhint{margin:6px 0 0;padding:9px 12px;border-radius:12px;background:#fff3de;border:1.5px solid #ecd2a3;color:var(--brown2);font-size:14px;line-height:1.5}
+.nmhint.warn{background:#fdeceb;border-color:#e3a9a2;color:#8a2f25;animation:nmshake .4s}
+.nmhint.ok{background:#eaf4e8;border-color:#b5d4b0;color:#2f6a3a;font-weight:700}
+@keyframes nmshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.wacheck{color:var(--bronze-d);font-weight:600;margin-inline-start:6px;white-space:nowrap}
 .hint.ok{color:#2f6a3a;font-weight:700}
 .walbox{margin:12px 0 0}
 .walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
@@ -467,9 +473,9 @@ body.cat #s1 h2 .n{display:none}
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
-      <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
+      <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
+      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح <a id="wacheck" class="wacheck" target="_blank" rel="noopener">تأكدي أنه يعمل على واتساب ↗</a></p>
       <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
@@ -770,7 +776,12 @@ function renderLastBanner(){
   var old=document.getElementById('lastcard');if(old)old.remove();var l=lastBooking();if(!l||S.doneFlag||!WIZ)return;
   var d=el('div','lastcard');d.id='lastcard';d.appendChild(el('span','','لديكِ بطاقة حجز محفوظة: '+(l.rec.id||'')+' · '+longDate(l.rec.date)));var b=el('button','','عرض البطاقة');b.type='button';b.onclick=function(){showLastCard(l)};d.appendChild(b);
   var s1=$('s1'),h2=s1.querySelector('h2');s1.insertBefore(d,h2.nextSibling)}
-function nameOk(){return $('name').value.trim().length>=2}
+function nameWords(){return $('name').value.trim().split(/\s+/).filter(function(w){return w.length>=2})}
+function nameOk(){var v=$('name').value.trim();return WIZ?(v.length>=2&&nameWords().length>=3):v.length>=2}
+function nameHint(){var h=$('nmhint');if(!h)return;var v=$('name').value.trim(),n=nameWords().length;
+  if(!v){h.className='nmhint';h.innerHTML='✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.'}
+  else if(n>=3){h.className='nmhint ok';h.innerHTML='✓ شكراً، الاسم الثلاثي مكتمل'}
+  else{h.className='nmhint warn';h.innerHTML='⚠️ بقي '+(3-n===1?'جزء واحد':'جزءان')+': اكتبي <b>الاسم الثلاثي</b> (اسمكِ + اسم الأب + الكنية)'}}
 function syncSlot(){S.slots[S.cur]={date:S.date,time:S.time}}
 function slotOk(x){return !!(x&&x.date&&x.time)}
 function slotsOk(){syncSlot();if(!slotOk(S.slots[0]))return false;return !(S.split&&S.service&&S.service.combo)||slotOk(S.slots[1])}
@@ -788,7 +799,7 @@ function setStep(n){
   window.scrollTo({top:0,behavior:'smooth'});update();
   var two=S.service&&S.service.combo;
   if(n===2)tip('s2',two?'اختاري اليوم من التقويم ثم الساعة. وإن أردتِ كل خدمة في يوم مختلف فاضغطي «موعد لكل خدمة».':'اختاري اليوم من التقويم ثم الساعة المناسبة لكِ.');
-  if(n===3)tip('s3','اكتبي اسمكِ ورقم واتساب صحيحاً، فسنرسل لكِ تأكيد الحجز عليه.');
+  if(n===3)tip('s3','اكتبي اسمكِ الثلاثي (اسمكِ + اسم الأب + الكنية) ورقم واتساب صحيحاً، فسنرسل لكِ تأكيد الحجز عليه.');
   if(n===4)tip('s4','اختاري طريقة الدفع. دفعة التثبيت هي التي تثبّت موعدكِ.')}
 function goNext(){if(WIZ&&S.step<4&&stepOk(S.step))setStep(S.step+1)}
 /* ----- الخدمات المختارة: ملخّص في الشريط السفلي ونافذة للتعديل ----- */
@@ -1175,13 +1186,13 @@ function setExisting(b){S.existing=b;applyMode()}
 var lseq=0,lt;
 function phoneChanged(){
   var ph=$('phone'),c=cleanPhone(ph.value);if(c!==ph.value)ph.value=c;
-  var ok=!!normPhone(c);$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
+  var ok=!!normPhone(c);var wl=$('wacheck');if(wl)wl.href=ok?waLink('963'+normPhone(c).slice(1),'مرحباً جولي مود 🤍'):'#';$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
   if(!ok&&c.replace(/\D/g,'').length>=10)$('pherr').style.display='block';
   clearTimeout(lt);var p=normPhone($('phone').value);
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
-$('name').oninput=update;$('phone').oninput=phoneChanged;
+$('name').oninput=function(){nameHint();update()};$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=cleanPhone(this.value),n=normPhone(v);if(n){this.value=n;$('pherr').style.display='none';$('phok').style.display='block'}else{$('phok').style.display='none';$('pherr').style.display=v?'block':'none'}update()};
 $('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();$('nmerr').style.display=this.value&&this.value.length<2?'block':(this.value?'none':'block');update()};
 $('name').addEventListener('input',function(){$('nmerr').style.display='none'});
