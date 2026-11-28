@@ -60,6 +60,10 @@ function fsPayInfo(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDe
   var exact=!p.from&&p.hi<=p.lo&&!q.from&&q.hi<=q.lo;return {k:k[0],min:q.lo,tot:exact?p.lo:null}}
 function fsExact(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDepNum),k=Object.keys(gd);if(k.length!==1)return null;var p=gp[k[0]],q=gd[k[0]];
   if(p.from||p.hi>p.lo||q.from||q.hi>q.lo)return null;return {k:k[0],tot:p.lo,min:q.lo}}
+function comboName(parts){
+  var names=parts.map(function(p){return p.name}),g=names.map(function(n){var q=n.split(' | ');return q.length>1?q[0]:null});
+  if(names.length===2&&g[0]&&g[0]===g[1])return g[0]+' ('+names[0].split(' | ')[1]+' + '+names[1].split(' | ')[1]+')';
+  return names.join(' + ')}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
 function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
 function fsBook(d){
@@ -92,7 +96,7 @@ function fsBook(d){
       if(!ei||isNaN(n)||n<ei.min||(ei.tot!=null&&n>ei.tot))return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei&&ei.tot!=null?' ولا يزيد عن '+ei.tot:'')+'.');
       if(ei.tot!=null&&n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(ei.tot!=null&&n===ei.min){choice='min';payAmount=dep}else{choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}
     else if(ei&&ei.tot==null){choice='custom';payAmount=String(ei.min)+(ei.k==='$'?'$':'')}}   /* خدمة بسعر غير ثابت: العربون هو الحد الأدنى كرقم */
-  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),date2:date2,time2:time2,duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
+  var rec={id:code,date:d.date,time:d.time,service:comboName(parts),date2:date2,time2:time2,duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
   var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date2:fsStr(date2),time2:fsStr(time2),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),payChoice:fsStr(choice),payAmount:fsStr(payAmount),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};

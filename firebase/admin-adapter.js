@@ -32,10 +32,15 @@ const fromLocal = (s) => {
   return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 3 * 3600000;
 };
 
+function compactNames(a, b) {
+  if (!b) return a;
+  const x = a.split(' | '), y = b.split(' | ');
+  return x.length > 1 && y.length > 1 && x[0] === y[0] ? x[0] + ' (' + x[1] + ' + ' + y[1] + ')' : a + ' + ' + b;
+}
 function item(d, docId) {
   return {
     id: d.code, _doc: docId || d.code, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time, date2: d.date2 || '', time2: d.time2 || '', service1: d.serviceName, service2: d.serviceId2 ? d.serviceName2 : '',
-    service: d.serviceName + (d.serviceId2 ? ' + ' + d.serviceName2 : ''), price: d.price,
+    service: compactNames(d.serviceName, d.serviceId2 ? d.serviceName2 : ''), price: d.price,
     status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham', waSent: d.waSent || '',
     remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '',
     payChoice: d.payChoice || 'min', payAmount: d.payAmount || '', paidAmount: d.paidAmount || '', paidAt: d.paidAt || '', log: d.log || [],
