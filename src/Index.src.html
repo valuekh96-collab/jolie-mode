@@ -90,7 +90,7 @@ section.done h2 .n{background:var(--bronze)}
 .c-in{width:min(100%,280px);font:inherit;font-size:18px;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--brown)}
 .c-in:focus{outline:2px solid var(--bronze);border-color:var(--bronze)}
 .c-msg{min-height:22px;font-size:14px;margin-top:6px;text-align:center}.c-msg.err{color:var(--err)}.c-msg.ok{color:var(--ok)}
-#c-svg{width:150px!important;flex:none;margin:2px 0 6px}
+#c-svg{width:128px!important;flex:none}
 .c-row{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
 .wheels{display:flex;gap:8px;flex:1;max-width:190px}
 .wh{flex:1;text-align:center}.wt{font-size:13px;color:var(--muted);margin-bottom:4px}
@@ -1028,13 +1028,14 @@ function drawClock(list){
     ticks+='<line x1="'+(Math.sin(b)*(big?98:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?98:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
   var hours='';for(var h=0;h<24;h++){var any=false;for(var k=0;k<60;k+=5)if(okMin(h*60+k))any=true;if(any)hours+='<button type="button" class="wi" data-v="'+h+'">'+hLabel(h)+'</button>'}
   box.innerHTML='<div class="c-wrap"><div class="c-read" id="c-read" aria-live="polite"></div>'
+   +'<div class="c-row"><div class="wheels"><div class="wh"><div class="wt">الساعة</div><div class="wbox"><div class="wl" id="wl-h">'+hours+'</div></div></div>'
+   +'<div class="wh"><div class="wt">الدقيقة</div><div class="wbox"><div class="wl" id="wl-m" data-h=""></div></div></div></div>'
    +'<svg id="c-svg" viewBox="-120 -120 240 240" role="slider" tabindex="0" aria-label="ساعة لاختيار الموعد">'
    +'<circle r="116" class="face"/><circle r="110" class="rim"/>'+ticks+nums
    +'<g id="c-hr"><line x1="0" y1="8" x2="0" y2="-46" class="hand hr"/><circle cx="0" cy="-46" r="7" class="knob hk"/></g>'
    +'<g id="c-mn"><line x1="0" y1="14" x2="0" y2="-70" class="hand mn"/><circle cx="0" cy="-70" r="7" class="knob mk"/></g>'
-   +'<circle r="8" class="cap"/></svg>'
-   +'<input id="c-in" class="c-in" type="text" inputmode="text" autocomplete="off" placeholder="اكتبي الوقت: 3:15 م" dir="rtl" aria-label="اكتبي الوقت">'
-   +'<div id="c-msg" class="c-msg" aria-live="polite"></div></div>';
+   +'<circle r="8" class="cap"/></svg></div>'
+   +'<p class="c-help">مرّري العمودين لاختيار الساعة والدقيقة، أو حرّكي عقارب الساعة بإصبعكِ</p></div>';
   var svg=$('c-svg');
   svg.addEventListener('pointerdown',function(ev){
     var p=clockPoint(ev,svg);CLK.mode=p.r<56?'h':'m';CLK.drag=true;
@@ -1046,7 +1047,8 @@ function drawClock(list){
     var k=ev.key,cu=S.time?toMin(S.time):CLK.lo-5;
     if(k==='ArrowUp'||k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'){
       ev.preventDefault();var n=cu+((k==='ArrowUp'||k==='ArrowRight')?5:-5);if(okMin(n))pickTime(fromMin(n),true)}});
-  var inp=$('c-in');inp.addEventListener('input',typedApply);inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();typedApply();inp.blur()}});
+  [].forEach.call($('wl-h').children,function(b){b.onclick=function(){var cur=S.time?toMin(S.time):-1;wheelPick(+b.dataset.v,cur<0?0:cur%60)}});
+  wheelBind($('wl-h'),'h');wheelBind($('wl-m'),'m');
   clockPaint()}
 function normPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[\s()+.\-]/g,'').replace(/^00/,'');
   if(p.indexOf('963')===0)p='0'+p.slice(3);if(/^9\d{8}$/.test(p))p='0'+p;return /^09\d{8}$/.test(p)?p:''}
