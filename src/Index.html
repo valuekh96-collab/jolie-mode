@@ -475,7 +475,7 @@ body.cat #s1 h2 .n{display:none}
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
       <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح <a id="wacheck" class="wacheck" target="_blank" rel="noopener">تأكدي أنه يعمل على واتساب ↗</a></p>
+      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
       <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
@@ -1188,7 +1188,7 @@ function setExisting(b){S.existing=b;applyMode()}
 var lseq=0,lt;
 function phoneChanged(){
   var ph=$('phone'),c=cleanPhone(ph.value);if(c!==ph.value)ph.value=c;
-  var ok=!!normPhone(c);var wl=$('wacheck');if(wl)wl.href=ok?waLink('963'+normPhone(c).slice(1),'مرحباً جولي مود 🤍'):'#';$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
+  var ok=!!normPhone(c);$('pherr').style.display='none';$('phok').style.display=ok?'block':'none';
   if(!ok&&c.replace(/\D/g,'').length>=10)$('pherr').style.display='block';
   clearTimeout(lt);var p=normPhone($('phone').value);
   if(!p){lseq++;setExisting(null);return}
