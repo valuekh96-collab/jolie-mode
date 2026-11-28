@@ -61,6 +61,27 @@ section.done h2 .n{background:var(--bronze)}
 .times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .t{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 4px;cursor:pointer;text-align:center}
 .t[aria-pressed=true]{background:var(--bronze);border-color:var(--bronze);color:#fff;font-weight:700}
+.alltimes{margin-top:10px}.alltimes summary{cursor:pointer;color:var(--bronze-d);font-size:14px;text-align:center;padding:8px;list-style:none}.alltimes summary::-webkit-details-marker{display:none}.alltimes[open] summary{margin-bottom:8px}
+.c-wrap{display:flex;flex-direction:column;align-items:center;margin:4px 0 8px}
+.c-read{font-size:26px;font-weight:700;color:var(--muted);min-height:42px;line-height:42px;padding:0 22px;border-radius:21px;background:#fff;border:1.5px dashed var(--line);margin-bottom:8px}
+.c-read.ok{color:var(--bronze-d);border:1.5px solid var(--bronze);background:#fff8ec}
+#c-svg{width:min(80vw,280px);height:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;filter:drop-shadow(0 8px 16px rgba(80,50,30,.18))}
+#c-svg:focus-visible{outline:3px solid var(--bronze);outline-offset:4px;border-radius:50%}
+#c-svg .face{fill:#fffdf8;stroke:var(--bronze);stroke-width:3}
+#c-svg .rim{fill:none;stroke:var(--line);stroke-width:1}
+#c-svg .tk{stroke:#bfae94;stroke-width:1}#c-svg .tk.big{stroke:var(--brown2);stroke-width:2}
+#c-svg .cn{font:700 17px Cairo,sans-serif;fill:var(--brown)}#c-svg .cn.off{fill:#c9bca8;font-weight:400}
+#c-svg .mm{font:600 10px Cairo,sans-serif;fill:var(--bronze-d)}
+#c-svg .hand{stroke-linecap:round}#c-svg .hr{stroke:var(--brown);stroke-width:7}#c-svg .mn{stroke:var(--bronze);stroke-width:4}
+#c-svg .knob{stroke:#fff;stroke-width:2}#c-svg .hk{fill:var(--brown)}#c-svg .mk{fill:var(--bronze)}
+#c-svg .cap{fill:var(--brown);stroke:#fff;stroke-width:2}
+#c-svg:not(.on) #c-hr,#c-svg:not(.on) #c-mn{opacity:.4}
+#c-svg.nope{animation:cnope .3s}@keyframes cnope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.c-help{color:var(--muted);font-size:14px;text-align:center;margin:8px 0 2px}
+.c-lb{margin:10px 0 5px;font-size:14px}
+.c-in{width:min(100%,280px);font:inherit;font-size:18px;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--brown)}
+.c-in:focus{outline:2px solid var(--bronze);border-color:var(--bronze)}
+.c-msg{min-height:22px;font-size:14px;margin-top:6px;text-align:center}.c-msg.err{color:var(--err)}.c-msg.ok{color:var(--ok)}
 .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
 .hint.err{color:var(--err)}
 label{display:block;font-weight:500;margin:12px 0 5px;font-size:15px}
@@ -265,6 +286,30 @@ body.wiz .bar{padding-top:8px}
 .bar .brow .sum .lnk{padding:0 4px}
 .bar .back{flex:none;font:inherit;font-size:14.5px;color:var(--brown);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
 .bar .brow .go,.bar #wz-next{flex:none;width:auto;min-width:130px}
+.bar{left:10px;right:10px;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:12px 14px 14px!important;border:1px solid rgba(255,255,255,.1);border-radius:26px;background:linear-gradient(160deg,#3b2a22,#58402f);color:#faf6ee;box-shadow:0 14px 34px rgba(40,25,15,.45),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:none}
+.bar .in{max-width:620px}
+.steps{display:flex;gap:7px;margin:0 0 9px}
+.steps .st{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;color:#cdb99c;font-size:12px;cursor:default;text-align:center}
+.steps .st i{display:none}
+.steps .st:before{content:"";display:block;height:6px;border-radius:4px;background:rgba(255,255,255,.18);transition:background .3s}
+.steps .st:not(:last-child):after{content:none}
+.steps .st.ok:before{background:#d9a96a}
+.steps .st.on:before{background:linear-gradient(90deg,#ffe2a8,#e0a95e);box-shadow:0 0 10px rgba(255,214,150,.7)}
+.steps .st.ok span:before{content:"✓ ";color:#d9a96a}
+.steps .st.on{color:#ffe9c4;font-weight:700}
+.steps .st.go{cursor:pointer}
+.bar .brow{display:flex;align-items:stretch;gap:10px}
+.bar .sum{margin:0 0 10px;font-size:13.5px;line-height:1.4;color:#ecdcc3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sum:empty{display:none}
+.bar .sum b{color:#ffe2a8}.bar .sum .lnk,.bar .sum a,.bar .sum button{color:#ffd9a0}
+.bar .back{flex:none;min-width:56px;padding:0 14px;border-radius:18px;font-size:14px;color:#f6dfb8;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28)}
+.bar .brow .go,.bar #wz-next{flex:1;min-width:0;width:auto;height:54px;padding:0 14px;border-radius:18px;font-size:18px;color:#3b2a22;background:linear-gradient(180deg,#f3d49c,#d29c58);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+.bar .brow .go:after,.bar #wz-next:after{content:"  ←";font-weight:700}
+#go:after{content:"  ✓"!important}
+.bar .brow .go:disabled,.bar #wz-next:disabled{color:rgba(255,255,255,.5);background:rgba(255,255,255,.12);box-shadow:none}
+.bar #wz-next:not(:disabled){animation:nxglow 2.2s ease-in-out infinite}
+@keyframes nxglow{50%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 5px rgba(243,212,156,.28)}}
+body.wiz .wrap{padding-bottom:190px}
 .cathelp{margin:6px 0 2px;padding:20px 14px;border:1.5px dashed #d9c2a0;border-radius:16px;background:#fffaf0;text-align:center;color:var(--brown2);font-weight:700}
 .cathelp span{display:block;font-size:26px;margin-bottom:2px}
 .tip{position:fixed;inset-inline:12px;top:76px;z-index:30;max-width:520px;margin:0 auto;display:flex;align-items:flex-start;gap:10px;background:var(--brown);color:#f6e6c8;border-radius:16px;padding:12px 14px;box-shadow:0 16px 36px rgba(43,29,23,.45);animation:tipin .35s ease}
@@ -399,7 +444,7 @@ body.cat #s1 h2 .n{display:none}
       <div id="cashnote2" class="cashnote2" style="display:none"></div>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
       <p class="picked" id="picked"></p>
-      <div id="times" class="times"></div><p id="thint" class="hint">اختاري تاريخاً لتظهر الأوقات.</p>
+      <div id="clockbox"></div><details class="alltimes" id="alltimes"><summary>عرض كل الأوقات المتاحة كقائمة</summary><div id="times" class="times"></div></details><p id="thint" class="hint">اختاري تاريخاً لتظهر الأوقات.</p>
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
@@ -451,7 +496,7 @@ body.cat #s1 h2 .n{display:none}
 
 <div class="lb" id="lb" style="display:none"><button type="button" id="lbx" aria-label="إغلاق">×</button><img id="lbimg" alt="رمز شام كاش"></div>
 <button type="button" class="wa-fab" id="wa-fab" aria-label="تواصلي معنا عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.4.7 4.7 1.9 6.6L3.2 29l7.1-1.9a12.6 12.6 0 0 0 5.7 1.4C23 28.5 28.6 22.9 28.6 16S23 3 16 3zm0 23.2c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.2 1.1 1.1-4.1-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.6 9.8 10.2 5.2 16 5.2s10.4 4.6 10.4 10.4S21.800 26.200 16 26.200zm5.700-7.800c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-.9 1.200-.2.200-.3.200-.6.100-.3-.2-1.300-.5-2.500-1.500-.9-.8-1.500-1.800-1.700-2.100-.2-.3 0-.5.100-.6l.5-.5c.1-.2.200-.3.300-.5.100-.2 0-.4 0-.5-.1-.2-.7-1.700-1-2.300-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.2.200 2.100 3.300 5.200 4.500 2.900 1.200 2.900.8 3.500.8.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.3-.6-.4z"/></svg>واتساب</button>
-<div class="bar" id="bar"><div class="in"><div class="steps" id="steps"></div><div class="brow"><p class="sum" id="sum"></p><button type="button" class="back" id="wz-back" style="display:none">رجوع</button><button type="button" class="go" id="wz-next" disabled>متابعة</button><button class="go" id="go" disabled style="display:none">إرسال طلب الحجز</button></div></div></div>
+<div class="bar" id="bar"><div class="in"><div class="steps" id="steps"></div><p class="sum" id="sum"></p><div class="brow"><button type="button" class="back" id="wz-back" style="display:none" aria-label="رجوع">رجوع</button><button type="button" class="go" id="wz-next" disabled>متابعة</button><button class="go" id="go" disabled style="display:none">إرسال طلب الحجز</button></div></div></div>
 
 <script>window.JM_API='';window.JM_FS={"projectId":"jolie-mode-booking-f30c8","apiKey":"AIzaSyBZmxpCd1k8f8tKcxDEoGWQFpsQnow6F-o"};</script>
 <script>
@@ -626,12 +671,12 @@ if(WIZ){document.body.classList.add('wiz');document.body.dataset.step='1'}
 var TIPS={};try{TIPS=JSON.parse(localStorage.getItem('jm_tips')||'{}')}catch(e){}
 var tipT;
 function tip(key,text,force){
-  if(!WIZ||!text||TIPS.off||(!force&&TIPS[key]))return;
-  TIPS[key]=1;try{localStorage.setItem('jm_tips',JSON.stringify(TIPS))}catch(e){}
-  var t=$('tip');t.innerHTML='';var p=el('p','',text),x=el('button','','✕'),o=el('button','off','لا تُظهري لي النصائح');x.type='button';o.type='button';
-  x.setAttribute('aria-label','إغلاق');x.onclick=function(){t.style.display='none'};o.onclick=function(){TIPS.off=1;try{localStorage.setItem('jm_tips',JSON.stringify(TIPS))}catch(e){}t.style.display='none'};
-  p.appendChild(o);t.appendChild(p);t.appendChild(x);t.style.display='flex';t.style.animation='none';void t.offsetWidth;t.style.animation='';
-  clearTimeout(tipT);tipT=setTimeout(function(){t.style.display='none'},9000)}
+  /* الإشعار يظهر في كل مرة، ولا يختفي إلا عندما تغلقه المستخدمة، ويعود عند كل فتح جديد للصفحة */
+  if(!WIZ||!text)return;
+  var t=$('tip');t.innerHTML='';var p=el('p','',text),x=el('button','','✕');x.type='button';
+  x.setAttribute('aria-label','إغلاق');x.onclick=function(){t.style.display='none'};
+  t.appendChild(p);t.appendChild(x);t.style.display='flex';t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  clearTimeout(tipT)}
 var STEPN=['الخدمة','الموعد','بياناتكِ','الدفع'];
 var hiddenAt=0;
 document.addEventListener('visibilitychange',function(){
@@ -746,7 +791,7 @@ function renderSlotbar(){
       t.onclick=function(){if(i===S.cur)return;syncSlot();S.cur=i;S.date=S.slots[i].date;S.time=S.slots[i].time;renderSlotbar();redrawSlot();update()};tb.appendChild(t)});box.appendChild(tb)}}
 function redrawSlot(){
   if(S.date){var p=parts(S.date);S.cm={y:p.y,m:p.m};$('picked').textContent=longDate(S.date)}else{$('picked').textContent='';var t=parts(S.setup.today);S.cm={y:t.y,m:t.m}}
-  drawCal();$('times').innerHTML='';if(S.date)loadTimes();else{$('thint').className='hint';$('thint').textContent='اختاري تاريخاً لتظهر الأوقات.'}}
+  drawCal();$('times').innerHTML='';clockClear();if(S.date)loadTimes();else{$('thint').className='hint';$('thint').textContent='اختاري تاريخاً لتظهر الأوقات.'}}
 function isSel(s){if(MULTI){for(var i=0;i<S.sel.length;i++)if(S.sel[i].id===s.id)return true;return false}return !!(S.service&&S.service.id===s.id)}
 function grpKey(s){var p=s.name.split(' | ');return p.length>1?p[0]:null}
 function makeCombo(l){if(l.length===1)return l[0];
@@ -843,15 +888,109 @@ function loadTimes(){
   if(!S.service||!S.date)return;var box=$('times'),h=$('thint'),list=slotList(S.service,S.date);
   box.innerHTML='';h.className='hint';
   if(S.time&&list.indexOf(S.time)<0){S.time='';update()}
-  if(!list.length){h.textContent='لا أوقات متاحة في هذا اليوم. جرّبي يوماً آخر.';return}
+  if(!list.length){clockClear();h.textContent='لا أوقات متاحة في هذا اليوم. جرّبي يوماً آخر.';return}
   h.textContent='الأوقات المتاحة لخدمة «'+(WIZ?curName():S.service.name)+'»';
   list.forEach(function(t){var b=el('button','t',t12(t));b.type='button';b.dataset.t=t;b.setAttribute('aria-pressed',S.time===t);
-    b.onclick=function(){S.time=t;[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x.dataset.t===t)});
-      if(WIZ){syncSlot();scheduleSave();update();if(S.split)renderSlotbar();return}
-      $('s2').classList.add('done');$('s3').classList.remove('off');$('s4').classList.remove('off');scheduleSave();update();
-      setTimeout(function(){$('s3').scrollIntoView({behavior:'smooth',block:'start'})},60)};
+    b.onclick=function(){pickTime(t,false)};
     box.appendChild(b)});
+  drawClock(list);
 }
+/* ===== ساعة تفاعلية لاختيار الوقت ===== */
+var CLK={list:[],mode:'',drag:false};
+function clockClear(){var c=$('clockbox');if(c)c.innerHTML='';CLK.list=[]}
+function hh24(t){return +t.slice(0,2)}
+function mm(t){return +t.slice(3,5)}
+function pickTime(t,quiet){
+  S.time=t;var box=$('times');[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x.dataset.t===t)});
+  if(WIZ){syncSlot();scheduleSave();update();if(S.split)renderSlotbar();clockPaint();return}
+  $('s2').classList.add('done');$('s3').classList.remove('off');$('s4').classList.remove('off');scheduleSave();update();clockPaint();
+  if(!quiet)setTimeout(function(){$('s3').scrollIntoView({behavior:'smooth',block:'start'})},60)}
+function clockPaint(){
+  var h=$('c-hr'),m=$('c-mn'),ro=$('c-read'),svg=$('c-svg');if(!h||!ro)return;
+  var t=S.time,base=t||CLK.list[0]||'10:00',H=hh24(base),M=mm(base);
+  h.setAttribute('transform','rotate('+(((H%12)+M/60)*30)+')');m.setAttribute('transform','rotate('+(M*6)+')');
+  svg.setAttribute('class',t?'on':'');
+  if(t){ro.textContent=t12(t);ro.className='c-read ok'}else{ro.textContent='حرّكي العقارب';ro.className='c-read'}
+  svg.setAttribute('aria-label',t?'الوقت المختار '+t12(t):'ساعة لاختيار الموعد')}
+function clockSet(hour12,minute,mode){
+  var list=CLK.list,cur=S.time||list[0]||'',pm=cur?hh24(cur)>=12:false,c;
+  if(mode==='h'){
+    c=list.filter(function(t){return hh24(t)%12===hour12%12});
+    if(!c.length)return false;
+    var keep=c.filter(function(t){return mm(t)===(cur?mm(cur):0)});if(keep.length)c=keep;
+    var same=c.filter(function(t){return (hh24(t)>=12)===pm});if(same.length)c=same;
+    pickTime(c[0],true);return true}
+  c=list.filter(function(t){return hh24(t)===hh24(cur)&&mm(t)===minute});
+  if(!c.length)return false;pickTime(c[0],true);return true}
+function clockPoint(ev,svg){
+  var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left-r.width/2)/(r.width/2)*120,y=(ev.clientY-r.top-r.height/2)/(r.height/2)*120;
+  return {x:x,y:y,r:Math.sqrt(x*x+y*y),deg:(Math.atan2(x,-y)*180/Math.PI+360)%360}}
+function clockMove(ev){
+  var svg=$('c-svg');if(!svg)return;var p=clockPoint(ev,svg),ok;
+  if(CLK.mode==='h'){var hr=Math.round(p.deg/30)%12;ok=clockSet(hr===0?12:hr,0,'h')}
+  else{ok=clockSet(0,(p.deg<90||p.deg>270)?0:30,'m')}
+  if(!ok){svg.classList.add('nope');setTimeout(function(){svg.classList.remove('nope')},300)}
+  else{var inp=$('c-in');if(inp&&document.activeElement!==inp){inp.value='';$('c-msg').textContent=''}}}
+function parseTypedTime(raw){
+  var s=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).toLowerCase().trim();
+  if(!s)return null;
+  var pm=/م|مساء|pm|p\.m/.test(s),am=/ص|صباح|am|a\.m/.test(s),n=s.replace(/[^0-9:.\s]/g,' ').trim(),h,mi;
+  var a=n.match(/^(\d{1,2})\s*[:.\s]\s*(\d{1,2})$/);
+  if(a){h=+a[1];mi=+a[2]}
+  else if(/^\d{3,4}$/.test(n)){h=+n.slice(0,-2);mi=+n.slice(-2)}
+  else if(/^\d{1,2}$/.test(n)){h=+n;mi=0}
+  else return null;
+  if(h>24||mi>59)return null;
+  return {h:h,m:mi,pm:pm,am:am}}
+function typedApply(){
+  var inp=$('c-in'),msg=$('c-msg');if(!inp)return;var raw=inp.value;
+  if(!raw.trim()){msg.textContent='';msg.className='c-msg';return}
+  var p=parseTypedTime(raw);
+  if(!p){msg.textContent='اكتبي الوقت مثل: 3:30 م';msg.className='c-msg err';return}
+  var want=[];
+  if(p.h>=13||p.h===0)want=[p.h%24];
+  else if(p.pm)want=[p.h===12?12:p.h+12];
+  else if(p.am)want=[p.h===12?0:p.h];
+  else want=[p.h,(p.h+12)%24];
+  var hit=CLK.list.filter(function(t){return want.indexOf(hh24(t))>=0&&mm(t)===p.m});
+  if(hit.length){var pref=hit.filter(function(t){return hh24(t)>=12});pickTime((!p.am&&!p.pm&&pref.length&&p.h<9?pref:hit)[0],true);
+    msg.textContent='تم اختيار '+t12(S.time);msg.className='c-msg ok';return}
+  var tgt=(want[0]%24)*60+p.m,best='',bd=1e9;
+  CLK.list.forEach(function(t){var d=Math.abs(hh24(t)*60+mm(t)-(p.pm||p.am||p.h>=13?tgt:((p.h%12)+(hh24(t)>=12?12:0))*60+p.m));if(d<bd){bd=d;best=t}});
+  msg.className='c-msg err';msg.textContent='هذا الوقت غير متاح في هذا اليوم'+(best?'، أقرب وقت متاح: '+t12(best):'');}
+function drawClock(list){
+  var box=$('clockbox');if(!box)return;CLK.list=list;
+  var ns='http://www.w3.org/2000/svg',nums='',ticks='',i;
+  for(i=1;i<=12;i++){
+    var a=i*Math.PI/6,x=Math.sin(a)*78,y=-Math.cos(a)*78,has=list.some(function(t){return hh24(t)%12===i%12});
+    nums+='<text x="'+x.toFixed(1)+'" y="'+(y+6).toFixed(1)+'" text-anchor="middle" class="cn'+(has?'':' off')+'">'+i+'</text>'}
+  for(i=0;i<60;i++){var b=i*Math.PI/30,big=i%5===0;
+    ticks+='<line x1="'+(Math.sin(b)*(big?99:103)).toFixed(1)+'" y1="'+(-Math.cos(b)*(big?99:103)).toFixed(1)+'" x2="'+(Math.sin(b)*108).toFixed(1)+'" y2="'+(-Math.cos(b)*108).toFixed(1)+'" class="tk'+(big?' big':'')+'"/>'}
+  box.innerHTML='<div class="c-wrap"><div class="c-read" id="c-read" aria-live="polite"></div>'
+   +'<svg id="c-svg" viewBox="-120 -120 240 240" role="slider" tabindex="0" aria-label="ساعة لاختيار الموعد">'
+   +'<circle r="116" class="face"/><circle r="110" class="rim"/>'+ticks+nums
+   +'<text x="0" y="-60" text-anchor="middle" class="mm">00</text><text x="0" y="68" text-anchor="middle" class="mm">30</text>'
+   +'<g id="c-hr"><line x1="0" y1="8" x2="0" y2="-46" class="hand hr"/><circle cx="0" cy="-46" r="6" class="knob hk"/></g>'
+   +'<g id="c-mn"><line x1="0" y1="14" x2="0" y2="-68" class="hand mn"/><circle cx="0" cy="-68" r="6" class="knob mk"/></g>'
+   +'<circle r="7" class="cap"/></svg>'
+   +'<p class="c-help">اسحبي <b>العقرب القصير</b> لاختيار الساعة، و<b>الطويل</b> لـ٠٠ أو ٣٠ دقيقة</p>'
+   +'<label class="c-lb" for="c-in">أو اكتبي الوقت بنفسكِ</label>'
+   +'<input id="c-in" class="c-in" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 3:30 م" dir="rtl">'
+   +'<div id="c-msg" class="c-msg" aria-live="polite"></div></div>';
+  var svg=$('c-svg');
+  svg.addEventListener('pointerdown',function(ev){
+    var p=clockPoint(ev,svg);CLK.mode=p.r<56?'h':'m';CLK.drag=true;
+    try{svg.setPointerCapture(ev.pointerId)}catch(e){}
+    ev.preventDefault();clockMove(ev)});
+  svg.addEventListener('pointermove',function(ev){if(CLK.drag)clockMove(ev)});
+  var end=function(){CLK.drag=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('keydown',function(ev){
+    var k=ev.key,l=CLK.list,i=S.time?l.indexOf(S.time):-1;
+    if(k==='ArrowUp'||k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'){
+      ev.preventDefault();var d=(k==='ArrowUp'||k==='ArrowRight')?1:-1;i=i<0?(d>0?0:l.length-1):Math.max(0,Math.min(l.length-1,i+d));pickTime(l[i],true)}});
+  var inp=$('c-in');inp.addEventListener('input',typedApply);inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();typedApply();inp.blur()}});
+  clockPaint()}
+
 function normPhone(raw){var p=String(raw||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[\s()+.\-]/g,'').replace(/^00/,'');
   if(p.indexOf('963')===0)p='0'+p.slice(3);if(/^9\d{8}$/.test(p))p='0'+p;return /^09\d{8}$/.test(p)?p:''}
 function priceNow(s){
