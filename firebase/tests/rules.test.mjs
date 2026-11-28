@@ -172,6 +172,21 @@ await t('closed: no offer set (offerFrom 0)', (async () => { await reset({ offer
 await t('closed: offer scheduled in the future', (async () => { await reset({ offerFrom: Date.now() + 3600000, offerTo: Date.now() + 7200000 }); await assertFails(book(anon(), booking())); })());
 await t('open: offer ended but was started', (async () => { await reset({ offerFrom: Date.now() - 7200000, offerTo: Date.now() - 3600000 }); await assertSucceeds(book(anon(), booking())); })());
 
+
+// ---- تحويل حجز «بالحضور» إلى شام كاش ----
+const swBatch = (db, id, over = {}, r = receipt({ code: id })) => { const b = writeBatch(db); b.set(doc(db, 'switches', id), { code: id, payChoice: 'min', payAmount: '600', ...over }); if (r) b.set(doc(db, 'receipts', id), r); return b.commit(); };
+const seedCash = async (over = {}) => { await reset(); await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'bookings/JM-ABC123'), { ...booking(over), createdAt: new Date() }); }); };
+await seedCash(); await t('switch: cash booking can switch to sham with receipt', assertSucceeds(swBatch(anon(), 'JM-ABC123')));
+await seedCash(); await t('switch: refused without receipt', assertFails(swBatch(anon(), 'JM-ABC123', {}, null)));
+await seedCash(); await t('switch: refused with bad payChoice', assertFails(swBatch(anon(), 'JM-ABC123', { payChoice: 'x' })));
+await seedCash(); await t('switch: refused with extra field', assertFails(swBatch(anon(), 'JM-ABC123', { evil: 1 })));
+await seedCash({ pay: 'sham', status: 'بانتظار التأكيد', payAmount: '600' }); await t('switch: refused when booking already sham', assertFails(swBatch(anon(), 'JM-ABC123')));
+await seedCash({ status: 'مؤكد' }); await t('switch: refused when booking not awaiting attendance', assertFails(swBatch(anon(), 'JM-ABC123')));
+await reset(); await t('switch: refused for a booking that does not exist', assertFails(swBatch(anon(), 'JM-ABC123')));
+await seedCash(); await t('receipt alone (no switch) on cash booking refused', assertFails(setDoc(doc(anon(), 'receipts', 'JM-ABC123'), receipt())));
+await seedCash(); await assertSucceeds(swBatch(anon(), 'JM-ABC123')); await t('switch: cannot be repeated', assertFails(swBatch(anon(), 'JM-ABC123')));
+await seedCash(); await t('switches: public cannot read', assertFails(getDoc(doc(anon(), 'switches', 'JM-ABC123'))));
+
 await env.cleanup();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

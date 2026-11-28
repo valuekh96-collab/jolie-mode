@@ -91,7 +91,25 @@ service cloud.firestore {
         && d.code is string
         && existsAfter(/databases/$(database)/documents/bookings/$(id))
         && getAfter(/databases/$(database)/documents/bookings/$(id)).data.code == d.code
-        && getAfter(/databases/$(database)/documents/bookings/$(id)).data.pay == 'sham';
+        && (getAfter(/databases/$(database)/documents/bookings/$(id)).data.pay == 'sham'
+            // أو زبونة حجزت «بالحضور» ثم قررت الدفع عبر شام كاش: وصلها يُكتب مع طلب التحويل نفسه
+            || (existsAfter(/databases/$(database)/documents/switches/$(id))
+                && get(/databases/$(database)/documents/bookings/$(id)).data.pay == 'cash'));
+    }
+
+    // طلب تحويل حجز «بالحضور» إلى شام كاش: ينشئه الزبون مرة واحدة مع الوصل، وتعتمده المديرة
+    function validSwitch(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['code', 'payChoice', 'payAmount'])
+        && id.matches('^JM-[A-Z0-9]{6}$')
+        && d.code == id
+        && d.payChoice in ['min', 'full', 'custom']
+        && d.payAmount is string && d.payAmount.size() <= 20
+        && exists(/databases/$(database)/documents/bookings/$(id))
+        && get(/databases/$(database)/documents/bookings/$(id)).data.pay == 'cash'
+        && get(/databases/$(database)/documents/bookings/$(id)).data.status == 'بانتظار الحضور'
+        && existsAfter(/databases/$(database)/documents/receipts/$(id))
+        && getAfter(/databases/$(database)/documents/receipts/$(id)).data.code == d.code;
     }
 
     match /config/public {
@@ -105,6 +123,11 @@ service cloud.firestore {
     match /bookings/{id} {
       allow read, update, delete: if isAdmin();
       allow create: if isAdmin() || validBooking(id);
+    }
+
+    match /switches/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || validSwitch(id);
     }
 
     match /receipts/{id} {
