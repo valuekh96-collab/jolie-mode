@@ -253,7 +253,7 @@ section.done h2 .n{background:radial-gradient(circle at 38% 32%,#fffbe9,#ffd9a0 
 .qrimg img{display:block;width:100%;height:auto;max-height:none;border-radius:10px}
 .qrname{font:700 14px Cairo,sans-serif;margin-top:8px}
 .qrhint{font-size:13px;color:var(--muted);margin-top:2px}
-.qrbtn{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.qrbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .qrbtn button,.qrbtn a{font:inherit;font-size:13.5px;color:var(--brown);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 16px;cursor:pointer;text-decoration:none}
 .drop{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:20px 12px;text-align:center;border:2px dashed #cdb48e;border-radius:16px;background:#fffaf0;cursor:pointer;font-weight:500;font-size:15px}
 .drop svg{width:30px;height:30px;color:var(--bronze-d)}
@@ -675,7 +675,7 @@ body.cat #s1 h2 .n{display:none}
         <div id="shamPay" style="display:none">
         <h4 class="pstep"><i>2</i>افتحي شام كاش أو احفظي الرمز</h4><p class="ptitle">افتحي تطبيق شام كاش من هاتفكِ وحوّلي <em id="amt"></em></p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
-          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">احفظي رمز الدفع</button></div></div>
+          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">احفظي رمز الدفع</button><button type="button" id="qrcopy" style="display:none">نسخ معرّف الدفع</button></div></div>
         <div id="walbox" class="walbox"></div>
         <p class="appnote">بعد التحويل من تطبيق شام كاش ارجعي إلى هذه الصفحة وارفعي صورة الوصل. بياناتكِ محفوظة تلقائياً، ولن تضيع إن غادرتِ الصفحة لتفتحي التطبيق.</p>
         <h4 class="pstep" style="margin-top:20px"><i>3</i>ارفعي الوصل</h4><label>صورة وصل التحويل <span>(مطلوبة)</span></label>
@@ -926,10 +926,11 @@ function saveQr(){
   }).catch(function(){window.open(url,'_blank');flash('اضغطي مطولاً على الصورة ثم «حفظ الصورة»')})}
 /* ----- بيانات المحفظة القابلة للنسخ ----- */
 function renderWallet(){
-  var box=$('walbox');if(!box)return;var pc=(S.setup&&S.setup.pay)||{};box.innerHTML='';if(S.pay!=='sham'||!S.service)return;
+  var box=$('walbox');if(!box)return;var pc=(S.setup&&S.setup.pay)||{};
+  var qc=$('qrcopy');if(qc){qc.style.display=(pc.shamAccount&&S.pay==='sham'&&S.service)?'':'none';qc.onclick=function(){CPDONE=1;qc.classList.remove('ping2');copyText(pc.shamAccount,'معرّف الدفع')}}box.innerHTML='';if(S.pay!=='sham'||!S.service)return;
   var rows=[];if(pc.shamAccount)rows.push(['معرّف الدفع',pc.shamAccount,pc.shamAccount,'معرّف الدفع',null,'نسخ معرّف الدفع']);if(pc.shamName)rows.push(['اسم صاحب الحساب',pc.shamName,pc.shamName,'الاسم']);
   var lab=payChosenLabel(),num=String(lab).replace(/[^\d.]/g,'');if(num&&payChosen())rows.push(['المبلغ المطلوب تحويله',lab,num,'المبلغ',1]);
-  rows.forEach(function(r){var d=el('div','walrow'),l=el('div');l.appendChild(el('span','',r[0]));var bb=el('b','',r[1]);if(r[4]){bb.style.direction='rtl'}l.appendChild(bb);d.appendChild(l);var b=el('button','',r[5]||'نسخ');b.type='button';if(r[5]){b.setAttribute('data-cp','1');if(!CPDONE&&S.step===4)b.classList.add('ping2')}b.onclick=function(){if(r[5]){CPDONE=1;b.classList.remove('ping2')}copyText(r[2],r[3])};d.appendChild(b);box.appendChild(d)})}
+  rows.forEach(function(r){var d=el('div','walrow'),l=el('div');l.appendChild(el('span','',r[0]));var bb=el('b','',r[1]);if(r[4]){bb.style.direction='rtl'}l.appendChild(bb);d.appendChild(l);var b=el('button','',r[5]||'نسخ');b.type='button';if(r[5]){b.setAttribute('data-cp','1')}b.onclick=function(){if(r[5]){CPDONE=1;b.classList.remove('ping2')}copyText(r[2],r[3])};d.appendChild(b);box.appendChild(d)})}
 /* ----- بطاقة الحجز كصورة ----- */
 function wrapText(ctx,text,maxW){var words=String(text).split(' '),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
 function cardCanvas(last){
@@ -1449,7 +1450,7 @@ function renderOsum(){
 function pingRefresh(){renderOsum();timePill();
   var d=document.querySelector('label.drop');if(d)d.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!S.receipt&&S.step===4));
   var q=$('qrsave');if(q)q.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!QRDONE&&S.step===4));
-  var c=document.querySelector('.walrow button[data-cp]');if(c)c.classList.toggle('ping2',!!(WIZ&&!CPDONE&&S.step===4))}
+  var c=$('qrcopy');if(c)c.classList.toggle('ping2',!!(WIZ&&!CPDONE&&S.step===4&&c.style.display!=='none'))}
 function update(){pingRefresh();
   var ph=normPhone($('phone').value);
   var payOk=S.pay==='cash'||(S.pay==='sham'&&!!S.receipt);
