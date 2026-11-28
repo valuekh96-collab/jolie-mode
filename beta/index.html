@@ -370,6 +370,8 @@ body.wiz.nobar .wrap{padding-bottom:70px}
 .cashnote2{margin:0 0 10px;padding:10px 12px;border:1.5px solid #e3c9a0;border-radius:12px;background:#fff8ea;font-size:13.5px;line-height:1.75;color:var(--brown2)}
 .d.prec{position:relative}
 .d.prec:after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--bronze)}
+.arch .cb{position:absolute;top:-8px;inset-inline-start:-5px;z-index:3;min-width:25px;height:25px;padding:0 6px;border-radius:13px;background:#b5655a;color:#fff;font:700 14px/25px Cairo,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(120,50,40,.4);animation:cbpop .3s ease}
+@keyframes cbpop{from{transform:scale(.4)}to{transform:scale(1)}}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -520,6 +522,10 @@ function fsPayInfo(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDe
   var exact=!p.from&&p.hi<=p.lo&&!q.from&&q.hi<=q.lo;return {k:k[0],min:q.lo,tot:exact?p.lo:null}}
 function fsExact(parts,on){var gp=fsSum(parts,on,fsNum),gd=fsSum(parts,on,fsDepNum),k=Object.keys(gd);if(k.length!==1)return null;var p=gp[k[0]],q=gd[k[0]];
   if(p.from||p.hi>p.lo||q.from||q.hi>q.lo)return null;return {k:k[0],tot:p.lo,min:q.lo}}
+function comboName(parts){
+  var names=parts.map(function(p){return p.name}),g=names.map(function(n){var q=n.split(' | ');return q.length>1?q[0]:null});
+  if(names.length===2&&g[0]&&g[0]===g[1])return g[0]+' ('+names[0].split(' | ')[1]+' + '+names[1].split(' | ')[1]+')';
+  return names.join(' + ')}
 function fsCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(6);(window.crypto||window.msCrypto).getRandomValues(b);var s='JM-';for(var i=0;i<6;i++)s+=A[b[i]%A.length];return s}
 function fsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('jm_pend')||'null');if(v===null)localStorage.removeItem('jm_pend');else localStorage.setItem('jm_pend',JSON.stringify(v))}catch(e){return null}}
 function fsBook(d){
@@ -552,7 +558,7 @@ function fsBook(d){
       if(!ei||isNaN(n)||n<ei.min||(ei.tot!=null&&n>ei.tot))return bad('المبلغ لا يقل عن '+(ei?ei.min:'العربون')+(ei&&ei.tot!=null?' ولا يزيد عن '+ei.tot:'')+'.');
       if(ei.tot!=null&&n===ei.tot&&ei.tot>ei.min){choice='full';payAmount=price}else if(ei.tot!=null&&n===ei.min){choice='min';payAmount=dep}else{choice='custom';payAmount=String(n)+(ei.k==='$'?'$':'')}}
     else if(ei&&ei.tot==null){choice='custom';payAmount=String(ei.min)+(ei.k==='$'?'$':'')}}   /* خدمة بسعر غير ثابت: العربون هو الحد الأدنى كرقم */
-  var rec={id:code,date:d.date,time:d.time,service:parts.map(function(p){return p.name}).join(' + '),date2:date2,time2:time2,duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
+  var rec={id:code,date:d.date,time:d.time,service:comboName(parts),date2:date2,time2:time2,duration:0,price:price,deposit:dep,payAmount:payAmount,payChoice:choice,pay:d.pay,status:status};
   fsPend({phone:phone,code:code,key:d.key,rec:rec,unknown:!!(pend&&pend.phone===phone&&pend.key===d.key&&pend.unknown),ts:Date.now()});
   var fields={code:fsStr(code),phone:fsStr(phone),name:fsStr(name),note:fsStr(note),serviceId:fsStr(svc.id),serviceName:fsStr(svc.name),serviceId2:fsStr(svc2?svc2.id:''),serviceName2:fsStr(svc2?svc2.name:''),date2:fsStr(date2),time2:fsStr(time2),date:fsStr(d.date),time:fsStr(d.time),
     price:fsStr(price),deposit:fsStr(dep),pay:fsStr(d.pay),payChoice:fsStr(choice),payAmount:fsStr(payAmount),txn:fsStr(txn),status:fsStr(status),reg:fsStr(dmStamp(now))};
@@ -610,6 +616,8 @@ function renderCats(){
   var box=$('cats');box.innerHTML='';
   S.cats.forEach(function(c){var b=el('button','arch');b.type='button';b.setAttribute('aria-pressed',c===S.cat);
     b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+iconFor(c)+'</svg>';b.appendChild(el('span','',c));
+    var n=(WIZ&&S.sel)?S.sel.filter(function(x){return x.category===c}).length:0;
+    if(n){var cb=el('i','cb',String(n));b.appendChild(cb);b.setAttribute('aria-label',c+': تم اختيار '+(n===1?'خدمة واحدة':'خدمتين')+' من هذا القسم');b.title='تم اختيار '+n+' من هذا القسم'}
     b.onclick=function(){S.cat=c;renderCats();renderServices();tip('cat','هذه خدمات «'+c+'». اضغطي على الخدمة لاختيارها، ويمكنكِ الانتقال إلى أي تصنيف آخر في أي وقت.');setTimeout(function(){var e=$('cats');if(e&&WIZ)e.scrollIntoView({behavior:'smooth',block:'start'})},80)};box.appendChild(b)});
 }
 var MULTI=!!FS,WIZ=MULTI;S.sel=[];S.step=1;S.slots=[{date:'',time:''},{date:'',time:''}];S.cur=0;S.split=false;
@@ -742,7 +750,7 @@ function redrawSlot(){
 function isSel(s){if(MULTI){for(var i=0;i<S.sel.length;i++)if(S.sel[i].id===s.id)return true;return false}return !!(S.service&&S.service.id===s.id)}
 function grpKey(s){var p=s.name.split(' | ');return p.length>1?p[0]:null}
 function makeCombo(l){if(l.length===1)return l[0];
-  return {combo:true,parts:l,id:l.map(function(x){return x.id}).join('+'),name:l.map(function(x){return x.name}).join(' + '),category:l[0].category,
+  return {combo:true,parts:l,id:l.map(function(x){return x.id}).join('+'),name:comboName(l),category:l[0].category,
     duration:l.reduce(function(a,x){return a+(x.duration||0)},0),price:0,offer:0,priceHi:0,offerHi:0,from:false,cur:'',deposit:0,depFull:false}}
 function selHint(m){var e=$('e1');e.innerHTML='';if(!m)return;var d=el('div','msg',m);e.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove()},4000)}
 function renderSelbar(){return;
@@ -785,12 +793,12 @@ function chooseService(s){
   if(MULTI){
     var at=-1,i;for(i=0;i<S.sel.length;i++)if(S.sel[i].id===s.id)at=i;
     if(at>=0)S.sel.splice(at,1);
-    else{var g=grpKey(s);if(g)for(i=0;i<S.sel.length;i++)if(grpKey(S.sel[i])===g){S.sel.splice(i,1);break}
+    else{   /* يمكن اختيار نوعين من الخدمة نفسها معاً (أيدين + قدمين) */
       if(S.sel.length>=2){selHint('يمكنكِ اختيار خدمتين كحدٍّ أقصى. أزيلي واحدة لاختيار غيرها.');return}
       S.sel.push(s)}
     S.service=S.sel.length?makeCombo(S.sel):null;S.payChoice='';S.payCustom=0;
     if(S.sel.length<2){S.split=false;S.cur=0}
-    renderServices();scheduleSave();update();
+    renderServices();renderCats();scheduleSave();update();
     if(S.sel.length===1)tip('svc1','تم اختيار الخدمة ✓ يمكنكِ اختيار خدمة ثانية أيضاً (حتى خدمتين من أي تصنيف)، أو اضغطي «متابعة».');
     if(S.sel.length===2)tip('svc2','اخترتِ خدمتين ✓ اضغطي «متابعة» لاختيار الموعد.');
     return}
