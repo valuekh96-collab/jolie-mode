@@ -528,7 +528,7 @@ body.wiz.cat .stepstrip{display:none}
 .sdcue{position:fixed;inset-inline:0;margin:0 auto;width:max-content;bottom:122px;z-index:8;display:flex;flex-direction:column;align-items:center;gap:0;border:0;background:rgba(59,42,34,.92);color:#fff;border-radius:22px;padding:6px 18px 0;font:700 13px Cairo,sans-serif;box-shadow:0 8px 20px rgba(40,25,15,.4);cursor:pointer;animation:sdbob 1.5s ease-in-out infinite}
 .sdcue i{font-style:normal;font-size:26px;line-height:.7;margin-top:-2px;color:#ffd9a0}
 @keyframes sdbob{50%{transform:translateY(6px)}}
-body.fin .sdcue{bottom:24px}
+body.fin .sdcue,body.nobar .sdcue,body.cat .sdcue{bottom:24px}
 #p2msg:not([style*="display: none"])~#phok{display:none!important}
 #wa-fab{display:none!important}
 body.fin #wa-fab{display:flex!important}
@@ -649,7 +649,7 @@ body.cat #s1 h2 .n{display:none}
       <div id="cashnote2" class="cashnote2" style="display:none"></div>
       <h4 class="pstep" style="margin-top:4px"><i>1</i>اختاري اليوم</h4><div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
       <p class="picked" id="picked"></p>
-      <h4 class="pstep" id="timehead"><i>2</i>اختاري الساعة</h4><div id="clockbox"></div><button type="button" id="sdcue" class="sdcue" style="display:none" aria-label="تابعي للأسفل"><span>تابعي للأسفل</span><i>⌄</i></button><button type="button" id="timepill" class="timepill" style="display:none">اختاري الساعة ↓</button><div id="times" class="times" hidden></div><p id="thint" class="hint"></p>
+      <h4 class="pstep" id="timehead"><i>2</i>اختاري الساعة</h4><div id="clockbox"></div><button type="button" id="sdcue" class="sdcue" style="display:none" aria-label="تابعي للأسفل"><span>اسحبي للأسفل</span><i>⌄</i></button><button type="button" id="timepill" class="timepill" style="display:none">اختاري الساعة ↓</button><div id="times" class="times" hidden></div><p id="thint" class="hint"></p>
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
@@ -1423,7 +1423,7 @@ function sdCue(){
   var c=$('sdcue');if(!c)return;
   var rest=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight);
   var tp=$('timepill'),tpOn=tp&&tp.style.display!=='none';
-  var show=WIZ&&!document.body.classList.contains('cat')&&rest>150&&!tpOn;
+  var show=rest>110&&!tpOn;
   c.style.display=show?'':'none'}
 window.addEventListener('scroll',function(){sdCue()},{passive:true});window.addEventListener('resize',function(){sdCue()});
 setInterval(sdCue,700);
