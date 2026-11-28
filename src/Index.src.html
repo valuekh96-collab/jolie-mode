@@ -5,6 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>احجزي موعدكِ | Jolie Mode</title>
+<meta name="description" content="احجزي موعدكِ في صالون جولي مود بدمشق بسهولة: اختاري الخدمة واليوم والساعة وادفعي دفعة التثبيت.">
+<meta name="theme-color" content="#3b2a22">
+<meta property="og:type" content="website"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="Jolie Mode">
+<meta property="og:title" content="احجزي موعدكِ في جولي مود">
+<meta property="og:description" content="اختاري خدمتكِ وموعدكِ في دقائق، وادفعي دفعة التثبيت في الصالون أو عبر شام كاش.">
+<meta property="og:url" content="https://joliemode.web.app/"><meta property="og:image" content="https://joliemode.web.app/icon-512.png">
+<meta name="twitter:card" content="summary"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Cairo:wght@600;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -1031,7 +1038,7 @@ function setStep(n){
   var two=S.service&&S.service.combo;
   if(n===2)tip('s2',two?'اختاري اليوم من التقويم ثم الساعة. وإن أردتِ كل خدمة في يوم مختلف فاضغطي «موعد لكل خدمة».':'اختاري اليوم من التقويم ثم الساعة المناسبة لكِ.');
   if(n===3)tip('s3','اكتبي اسمكِ الثلاثي (اسمكِ + اسم الأب + الكنية) ورقم واتساب صحيحاً، فسنرسل لكِ تأكيد الحجز عليه.');
-  if(n===4)tip('s4','اختاري طريقة الدفع. دفعة التثبيت هي التي تثبّت موعدكِ.')}
+  if(n===4)tip('s4','اختاري طريقة الدفع. دفعة التثبيت هي التي تثبّت موعدكِ.'+(/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)?' ملاحظة: لحفظ الرمز ورفع الوصل بسهولة افتحي الرابط في المتصفح (اضغطي ⋯ في الأعلى ثم «فتح في المتصفح»).':''))}
 function goNext(){if(WIZ&&S.step<4&&stepOk(S.step))setStep(S.step+1)}
 /* ----- الخدمات المختارة: ملخّص في الشريط السفلي ونافذة للتعديل ----- */
 function selSheet(){
