@@ -370,6 +370,7 @@ body.wiz .wrap{padding-bottom:190px}
 #topdock .offer{position:static}
 .stepstrip{background:rgba(255,253,248,.97);border-bottom:1px solid var(--line);padding:7px 16px 6px;display:none}
 body.wiz .stepstrip{display:block}
+#topdock .tip{position:absolute;top:100%;inset-inline:12px;margin:8px auto 0}
 body.wiz .tip{top:96px}
 .stepstrip .in{max-width:640px;margin:0 auto}
 .stepstrip .steps{display:flex;gap:6px;margin:0}
@@ -406,6 +407,76 @@ body.wiz .wrap{padding-bottom:120px}
 .c-wrap.need{border-color:var(--bronze);background:#fff8ec;animation:ripple2 1.7s ease-out infinite}
 .timepill{position:fixed;inset-inline:0;margin:0 auto;width:max-content;bottom:118px;z-index:8;font:700 15px Cairo,sans-serif;color:#fff;background:linear-gradient(180deg,#b88a5a,#8f6638);border:0;border-radius:22px;padding:10px 20px;box-shadow:0 6px 16px rgba(80,50,25,.4);cursor:pointer;animation:pillb 1.4s ease-in-out infinite}
 @keyframes pillb{50%{transform:translateY(5px)}}
+/* ===== تحسين بصري: صفحة الدفع وشاشة النجاح ===== */
+.osum{margin:0 0 14px;padding:14px 16px 8px;border-radius:18px;background:#fff;border:1.5px solid var(--line);box-shadow:0 10px 24px -18px rgba(80,55,35,.5)}
+.osum h4{margin:0 0 6px;font:700 13px Cairo,sans-serif;color:var(--bronze-d);letter-spacing:.3px}
+.osum .or{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed #e6dac6;font-size:14.5px}
+.osum .or:first-of-type{border-top:0}
+.osum .or span{color:var(--muted);flex:none}.osum .or b{text-align:end;font-weight:600;color:var(--brown)}
+.paytitle{margin:18px 2px 10px;font:700 16px Cairo,sans-serif;color:var(--brown)}
+.dep{border:0;border-radius:20px;background:linear-gradient(135deg,#3b2a22,#5d4332);color:#f6e6c8;box-shadow:0 14px 28px -16px rgba(40,25,15,.7);position:relative;overflow:hidden}
+.dep:before{content:"";position:absolute;inset-inline-end:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(255,217,160,.35),transparent 70%)}
+.dep small{color:#d8c3a5}.dep b{color:#ffe2a8;font-size:clamp(22px,7vw,30px)}.dep .rest{color:#ecdcc3}
+.pay{position:relative;border-radius:20px;padding:16px 14px;border:2px solid #eadfcb;box-shadow:0 8px 20px -16px rgba(80,55,35,.55);transition:transform .15s,box-shadow .2s}
+.pay:active{transform:scale(.99)}
+.pay .pi{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#fbefd9,#f1dcb8)}
+.pay[aria-pressed=true]{border-color:var(--bronze);background:linear-gradient(180deg,#fffdf8,#fbf1dd)}
+.pay[aria-pressed=true] .pi{background:linear-gradient(145deg,#c89a62,#9c6f3f);color:#fff}
+.pay .rec{position:absolute;top:-11px;inset-inline-start:16px;background:linear-gradient(90deg,#2f6a3a,#4b8a55);color:#fff;font:700 11.5px Cairo,sans-serif;padding:3px 11px;border-radius:12px;box-shadow:0 4px 10px rgba(47,106,58,.35)}
+.pbox{margin-top:16px;padding:16px 14px;border-radius:20px;background:#fff;border:1.5px solid var(--line);box-shadow:0 12px 26px -20px rgba(80,55,35,.6)}
+#shamPay .pstep{position:relative;margin:22px 0 10px;padding-top:18px;border-top:1px dashed #e0d2bb;font-size:16.5px}
+#shamPay .pstep:first-child{border-top:0;padding-top:0;margin-top:4px}
+#shamPay .pstep i,.payamt+#shamPay .pstep i,.pstep i{width:30px;height:30px;background:linear-gradient(145deg,#c89a62,#8f6638);box-shadow:0 4px 10px rgba(143,102,56,.4)}
+.qrcard{border:0;border-radius:22px;padding:16px;background:linear-gradient(180deg,#fffdf8,#f7ecd8);box-shadow:inset 0 0 0 1.5px #e3c9a0,0 14px 28px -20px rgba(80,55,35,.7)}
+.qrimg{border:0;box-shadow:0 8px 20px -10px rgba(40,25,15,.45);border-radius:18px;padding:8px}
+.qrbtn button{border-radius:12px;font-weight:600;padding:9px 18px;background:#fff;box-shadow:0 3px 8px rgba(80,55,35,.12);border:1.5px solid #e6d6ba}
+#qrsave{background:linear-gradient(180deg,#b88a5a,#8f6638)!important;color:#fff!important;border-color:transparent!important}
+.drop{border-radius:20px;border:2.5px dashed var(--bronze);background:linear-gradient(180deg,#fffaf0,#fbf0dc);padding:26px 14px;transition:background .2s,transform .15s}
+.drop:active{transform:scale(.99)}
+.drop svg{width:40px;height:40px;padding:8px;border-radius:50%;background:#fff;box-shadow:0 6px 14px -6px rgba(143,102,56,.6)}
+.drop span{font:700 16px Cairo,sans-serif;color:var(--brown)}
+.appnote{border-radius:14px}
+.walrow{border-radius:14px}
+.walrow>div{min-width:0;flex:1}
+.walrow b{overflow-wrap:anywhere;word-break:break-all;font-size:14.5px}
+#shamBox,#shamPay{min-width:0}
+/* شاشة النجاح */
+#done{padding:26px 16px 120px}
+body.fin .stepstrip{display:none}
+.burst{position:relative;width:112px;height:112px;margin:8px auto 4px}
+#done .burst .tick{position:absolute;inset:14px;width:auto;height:auto;margin:0;border-radius:50%;background:linear-gradient(145deg,#4b9b5c,#2f6a3a);font-size:44px;box-shadow:0 14px 28px -8px rgba(47,106,58,.6),0 0 0 8px rgba(75,155,92,.16);animation:tickpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes tickpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.burst i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;opacity:0;animation:spark 1.1s ease-out .25s both}
+.burst i:nth-child(3n){background:#e0a95e}.burst i:nth-child(3n+1){background:#b5655a;width:6px;height:6px}.burst i:nth-child(3n+2){background:#4b9b5c;border-radius:2px}
+.burst i:nth-child(1){--a:0deg}.burst i:nth-child(2){--a:30deg}.burst i:nth-child(3){--a:60deg}.burst i:nth-child(4){--a:90deg}.burst i:nth-child(5){--a:120deg}.burst i:nth-child(6){--a:150deg}.burst i:nth-child(7){--a:180deg}.burst i:nth-child(8){--a:210deg}.burst i:nth-child(9){--a:240deg}.burst i:nth-child(10){--a:270deg}.burst i:nth-child(11){--a:300deg}.burst i:nth-child(12){--a:330deg}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-70px) scale(.4)}}
+.dhello{margin:6px 0 0;font:700 16px Cairo,sans-serif;color:var(--bronze-d)}
+#done h2{font-size:26px;margin:2px 0 6px}
+.dnote{font-size:15px}
+.ticket{position:relative;margin:20px 2px 0;border-radius:22px;background:#fff;text-align:start;box-shadow:0 18px 36px -18px rgba(60,40,25,.55),0 0 0 1px #eadfcb;overflow:hidden}
+.thead{padding:14px 18px;background:linear-gradient(135deg,#3b2a22,#5d4332);color:#f6e6c8;display:flex;justify-content:space-between;align-items:baseline}
+.thead b{font:700 19px Cairo,sans-serif;color:#ffe2a8}.thead small{color:#d8c3a5;font-size:12.5px}
+.ticket .rows{margin:0;padding:6px 18px 4px;border-top:0}
+.ticket .rows div{padding:10px 0;border-bottom:1px dashed #e6dac6}
+.ticket .rows div:last-child{border-bottom:0}
+.ticket .rows b{text-align:end;font-weight:600}
+.tfoot{position:relative;margin-top:6px;padding:16px 18px 18px;text-align:center;background:#fbf4e6;border-top:2px dashed #dcc9a6}
+.tfoot:before,.tfoot:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--ivory)}
+.tfoot:before{inset-inline-start:-10px}.tfoot:after{inset-inline-end:-10px}
+.tfoot small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:.5px}
+.tfoot .code{display:block;font:700 30px Cairo,sans-serif;letter-spacing:3px;color:var(--brown);direction:ltr;margin-top:2px}
+.dsteps{margin:18px 2px 0;padding:14px 16px;border-radius:20px;background:#fff;border:1.5px solid var(--line);text-align:start}
+.dsteps h4{margin:0 0 8px;font:700 15px Cairo,sans-serif;color:var(--brown)}
+.dsteps .ds{display:flex;gap:12px;align-items:flex-start;padding:7px 0;position:relative}
+.dsteps .ds:not(:last-child):before{content:"";position:absolute;inset-inline-start:13px;top:36px;bottom:-8px;width:2px;background:#eadbc0}
+.dsteps .ds i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c89a62,#8f6638);color:#fff;font:700 13px Cairo,sans-serif;font-style:normal;position:relative;z-index:1}
+.dsteps .ds b{display:block;font:700 14.5px Cairo,sans-serif;color:var(--brown)}.dsteps .ds span{font-size:13px;color:var(--muted)}
+.dact{margin-top:18px;display:grid;gap:10px}
+.dact .btn{border-radius:16px;padding:15px;box-shadow:0 8px 18px -10px rgba(143,102,56,.8)}
+.dact .btn.ghost{background:#fff;color:var(--brown);border:1.5px solid var(--line);box-shadow:none}
+#addnew{background:#fff;color:var(--bronze-d);border:2px solid var(--bronze);box-shadow:none}
+.dact .hint{margin:-4px 0 4px!important;font-size:13px}
+.dact .wabtn{border-radius:16px}
 .hint.ok{color:#2f6a3a;font-weight:700}
 .walbox{margin:12px 0 0}
 .walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
@@ -495,13 +566,12 @@ body.cat #s1 h2 .n{display:none}
 </style>
 </head>
 <body>
-<div id="tip" class="tip" style="display:none" role="status"></div>
 <div id="topdock"><div class="offer" id="offer"><div class="in">
   <div class="row"><div class="txt"><span class="tag" id="otag">عرض لفترة محدودة</span><div class="tt" id="otitle">خصم على جميع الخدمات</div></div>
   <div class="cdw"><div class="cdl" id="cdl">ينتهي بعد</div><div class="cd live" id="cd"><div><b id="cdd">--</b><small>يوم</small></div><div><b id="cdh">--</b><small>ساعة</small></div><div><b id="cdm">--</b><small>دقيقة</small></div><div><b id="cds">--</b><small>ثانية</small></div></div></div></div>
   <div class="bulbs" id="obulbs" aria-hidden="true"></div>
 </div></div>
-<div class="stepstrip" id="stepstrip"><div class="in"><div class="steps" id="steps"></div></div></div></div>
+<div class="stepstrip" id="stepstrip"><div class="in"><div class="steps" id="steps"></div></div></div><div id="tip" class="tip" style="display:none" role="status"></div></div>
 <div class="wrap">
   <div class="hero">
     <div class="mirror"><div class="frame"></div><div class="glass" style="background-image:url(__HERO__)"></div><svg class="ring" id="ring" viewBox="0 0 236 236" aria-hidden="true"></svg><img class="logo" src="__LOGO__" alt="Jolie Mode"></div>
@@ -530,10 +600,10 @@ body.cat #s1 h2 .n{display:none}
     </section>
 
     <section id="s4" class="off"><h2><span class="n">4</span>طريقة الدفع</h2>
-      <div id="depcard" class="dep" style="display:none"></div>
+      <div class="osum" id="osum"></div><div id="depcard" class="dep" style="display:none"></div><h4 class="paytitle">كيف تفضّلين التثبيت؟</h4>
       <div class="pays">
         <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>ادفعي دفعة التثبيت في الصالون</b><small class="two" id="cash-sub">اختاري خدمة وموعداً لتظهر المبالغ</small></span><em class="rad"></em></button>
-        <button type="button" class="pay" id="pay-sham" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3.5"/><path d="M12.5 9h2.5v2.5h-2.5zM17 9h2.5v2.5H17zM12.5 13.5h2.5V16h-2.5zM17 18h2.5v2.5H17z"/></svg></i><span class="tx"><b>شام كاش</b><small id="sham-sub">امسحي الرمز وارفعي صورة الوصل</small></span><em class="rad"></em></button>
+        <button type="button" class="pay" id="pay-sham" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3.5"/><path d="M12.5 9h2.5v2.5h-2.5zM17 9h2.5v2.5H17zM12.5 13.5h2.5V16h-2.5zM17 18h2.5v2.5H17z"/></svg></i><span class="rec">الأسرع · يثبّت حجزكِ</span><span class="tx"><b>شام كاش</b><small id="sham-sub">امسحي الرمز وارفعي صورة الوصل</small></span><em class="rad"></em></button>
       </div>
       <p class="hint err" id="cash-block" style="display:none"></p>
       <div id="cashBox" class="pbox" style="display:none"><div class="warn" id="cash-note"></div></div>
@@ -558,12 +628,18 @@ body.cat #s1 h2 .n{display:none}
   </main>
 
   <section id="done" aria-live="polite">
-    <div class="tick">✓</div><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
-    <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="btn" id="addnew">إضافة حجز جديد (لقريبة أو صديقة)</button><p class="hint" style="text-align:center;margin:-2px 0 6px">لكل حجز رقم واتساب مختلف، فلا يمكن تكرار الحجز لنفس الرقم.</p><button type="button" class="btn ghost" id="mycards" style="display:none">بطاقات حجوزاتي المحفوظة</button><button type="button" class="btn ghost" id="switchsham" style="display:none">غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
-    <div class="rows">
-      <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
-      <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div id="r-ap2row" style="display:none"><span>موعد الخدمة الثانية</span><b id="r-ap2"></b></div><div><span id="r-dpl">دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
+    <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="tick">✓</div></div>
+    <p class="dhello" id="dhello"></p><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
+    <div class="ticket">
+      <div class="thead"><b>جولي مود</b><small>بطاقة حجز · دمشق</small></div>
+      <div class="rows">
+        <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
+        <div><span>الوقت</span><b id="r-t"></b></div><div id="r-ap2row" style="display:none"><span>موعد الخدمة الثانية</span><b id="r-ap2"></b></div><div><span>السعر</span><b id="r-p"></b></div><div><span id="r-dpl">دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div>
+      </div>
+      <div class="tfoot"><small>رقم الحجز</small><b id="r-i" class="code"></b></div>
     </div>
+    <div class="dsteps" id="dsteps"></div>
+    <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="btn" id="addnew">إضافة حجز جديد (لقريبة أو صديقة)</button><p class="hint" style="text-align:center;margin:-2px 0 6px">لكل حجز رقم واتساب مختلف، فلا يمكن تكرار الحجز لنفس الرقم.</p><button type="button" class="btn ghost" id="mycards" style="display:none">بطاقات حجوزاتي المحفوظة</button><button type="button" class="btn ghost" id="switchsham" style="display:none">غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
   </section>
 </div>
 
@@ -745,7 +821,7 @@ var TIPS={};try{TIPS=JSON.parse(localStorage.getItem('jm_tips')||'{}')}catch(e){
 var tipT;
 function tip(key,text,force){
   /* الإشعار يظهر في كل مرة، ولا يختفي إلا عندما تغلقه المستخدمة، ويعود عند كل فتح جديد للصفحة */
-  if(!WIZ||!text)return;
+  if(!WIZ||!text||S.doneFlag)return;
   var TS={cat:1,svc1:1,svc2:1,start:1,s2:2,split:2,s3:3,s4:4,back:4};if(TS[key]&&TS[key]!==S.step)return;
   var t=$('tip');t.innerHTML='';var p=el('p','',text),x=el('button','','✕');x.type='button';
   x.setAttribute('aria-label','إغلاق');x.onclick=function(){t.style.display='none'};
@@ -1263,7 +1339,14 @@ function timePill(){
   var show=!!(WIZ&&S.step===2&&S.date&&!S.time&&CLK.hi>=CLK.lo&&!CVIS);
   p.style.display=show?'':'none';
   var w=document.querySelector('.c-wrap');if(w)w.classList.toggle('need',!!(WIZ&&S.step===2&&S.date&&!S.time))}
-function pingRefresh(){timePill();
+function renderOsum(){
+  var b=$('osum');if(!b)return;b.innerHTML='';if(!WIZ||!S.service){b.style.display='none';return}b.style.display='';
+  b.appendChild(el('h4','','ملخّص حجزكِ'));
+  var rows=[['الخدمة',S.service.name]];
+  var sl=S.slots;if(slotOk(sl[0])){if(S.split&&slotOk(sl[1])){rows.push(['الأولى',longDate(sl[0].date)+' · '+t12(sl[0].time)]);rows.push(['الثانية',longDate(sl[1].date)+' · '+t12(sl[1].time)])}else rows.push(['الموعد',longDate(sl[0].date)+' · '+t12(sl[0].time)])}
+  rows.push(['السعر',withCur(priceNow(S.service))]);
+  rows.forEach(function(r){var d=el('div','or');d.appendChild(el('span','',r[0]));d.appendChild(el('b','',r[1]));b.appendChild(d)})}
+function pingRefresh(){renderOsum();timePill();
   var d=document.querySelector('label.drop');if(d)d.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!S.receipt&&S.step===4));
   var q=$('qrsave');if(q)q.classList.toggle('ping2',!!(WIZ&&S.pay==='sham'&&!QRDONE&&S.step===4));
   var c=document.querySelector('.walrow button[data-cp]');if(c)c.classList.toggle('ping2',!!(WIZ&&!CPDONE&&S.step===4))}
@@ -1433,7 +1516,10 @@ $('go').onclick=function(){
     $('dnote').textContent=(S.pay==='sham'?'سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد بتثبيت حجزكِ على واتساب 🤍':(cn?cn+' ':'')+'بانتظاركِ في جولي مود 🤍')+' وللتعديل أو الإلغاء تواصلي مع الصالون: 0112152887 · 0966111899 · 0961110608';
     $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);var a2=$('r-ap2row');if(a2){a2.style.display=r.date2?'':'none';if(r.date2)$('r-ap2').textContent=longDate(r.date2)+' · '+t12(r.time2)}$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.payAmount||r.deposit||r.price);$('r-dpl').textContent=r.payAmount?'المبلغ المحوَّل':'دفعة التثبيت';
     $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
-    S.doneFlag=true;clearDraft();document.body.classList.add('fin');
+    var fn=($('name').value.trim().split(/\s+/)[0])||'';$('dhello').textContent=fn?('شكراً '+fn+' 🤍'):'شكراً لكِ 🤍';
+    var stp=S.pay==='sham'?[['1','نراجع وصل التحويل','خلال وقت قصير'],['2','تصلكِ رسالة تأكيد','على واتساب بتثبيت الحجز'],['3','موعدكِ محجوز','نراكِ في جولي مود']]:[['1','احضري في أيام التثبيت','وادفعي دفعة التثبيت في الصالون'],['2','يتثبّت موعدكِ','بعد دفع دفعة التثبيت'],['3','نراكِ في جولي مود','في موعدكِ المحدد']];
+    var dsb=$('dsteps');dsb.innerHTML='<h4>ماذا بعد؟</h4>';stp.forEach(function(x){var r=el('div','ds');r.appendChild(el('i','',x[0]));var t=el('div');t.appendChild(el('b','',x[1]));t.appendChild(el('span','',x[2]));r.appendChild(t);dsb.appendChild(r)});
+    S.doneFlag=true;clearDraft();document.body.classList.add('fin');var tpe=$('tip');if(tpe)tpe.style.display='none';
     var lastB={rec:r,name:$('name').value.trim(),phone:$('phone').value,pay:S.pay,at:Date.now()};putSaved(lastB)
     $('savecard').onclick=function(){saveCardImage(lastB)};$('addnew').onclick=function(){clearDraft();location.reload()};var mc=$('mycards'),sl2=savedList();if(mc){mc.style.display=sl2.length>1?'':'none';mc.textContent='بطاقات حجوزاتي المحفوظة ('+sl2.length+')';mc.onclick=function(){showCards(savedList(),0)}};var ssb=$('switchsham');if(ssb){ssb.style.display=canSwitch(lastB)?'':'none';ssb.onclick=function(){switchSheet(lastB)}};$('done-wa').onclick=function(){waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(r.id||''))};
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
