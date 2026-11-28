@@ -865,8 +865,9 @@ var ICON={
  treat:'<path d="M16 3c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z"/><path d="M12 20a4.5 4.5 0 0 0 3.5 4"/>',
  makeup:'<path d="M11 27V15h10v12z"/><path d="M12.5 15v-5.5l7-5.5v11"/><path d="M11 21h10"/>',
  nails:'<path d="M10 28V14a6 6 0 0 1 12 0v14z"/><path d="M13.5 12c.3-2 1.4-3.3 3-3.6"/><path d="M10 22h12"/>',
- skin:'<circle cx="16" cy="16" r="9"/><path d="M12 14.5h.01M20 14.5h.01"/><path d="M12 19c2.2 2.4 5.8 2.4 8 0"/><path d="M16 3v3M27 8l-2 2M5 8l2 2"/>'};
-function iconFor(cat){return /بشر/.test(cat)?ICON.skin:/معالج/.test(cat)?ICON.treat:/ميك|مكياج/.test(cat)?ICON.makeup:/ظافر/.test(cat)?ICON.nails:ICON.hair}
+ skin:'<circle cx="16" cy="16" r="9"/><path d="M12 14.5h.01M20 14.5h.01"/><path d="M12 19c2.2 2.4 5.8 2.4 8 0"/><path d="M16 3v3M27 8l-2 2M5 8l2 2"/>',
+ bride:'<path d="M5 25h22"/><path d="M6.5 25L5 11l7 6 4-9 4 9 7-6-1.5 14"/><circle cx="5" cy="10" r="1.2"/><circle cx="16" cy="7" r="1.2"/><circle cx="27" cy="10" r="1.2"/>'};
+function iconFor(cat){return /عروس|باكج|باكيج/.test(cat)?ICON.bride:/بشر/.test(cat)?ICON.skin:/معالج/.test(cat)?ICON.treat:/ميك|مكياج/.test(cat)?ICON.makeup:/ظافر/.test(cat)?ICON.nails:ICON.hair}
 function fmt(n){return Number(n).toLocaleString('en-US')}
 function rng(a,b){return b&&b>a?fmt(a)+'–'+fmt(b):fmt(a)}
 function pct(s){return s.offer>0&&s.price>0?Math.round((1-s.offer/s.price)*100):0}
