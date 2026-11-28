@@ -393,6 +393,13 @@ body.wiz .tip{top:96px}
 .bar #wz-next:not(:disabled){animation:none}
 .bar .brow .go:disabled,.bar #wz-next:disabled{color:#fff;background:#cdbfae;box-shadow:none}
 body.wiz .wrap{padding-bottom:120px}
+.cardcar{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cardcar::-webkit-scrollbar{display:none}
+.cslide{flex:0 0 100%;scroll-snap-align:center;text-align:center}
+.cslide .cardimg{max-height:52vh;width:auto;margin:6px auto}
+.cname{font-size:13px;color:var(--muted);margin-bottom:4px}
+.cardcnt{text-align:center;font-size:13px;color:var(--bronze-d);font-weight:700;min-height:18px}
+.cardacts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .hint.ok{color:#2f6a3a;font-weight:700}
 .walbox{margin:12px 0 0}
 .walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
@@ -510,7 +517,7 @@ body.cat #s1 h2 .n{display:none}
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
       <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
+      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint" id="phnote" style="display:none">لكل حجز رقم واتساب مختلف. لحجز قريبة أو صديقة استخدمي رقمها.</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
       <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
@@ -546,7 +553,7 @@ body.cat #s1 h2 .n{display:none}
 
   <section id="done" aria-live="polite">
     <div class="tick">✓</div><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
-    <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="btn ghost" id="switchsham" style="display:none">غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
+    <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="btn" id="addnew">إضافة حجز جديد (لقريبة أو صديقة)</button><p class="hint" style="text-align:center;margin:-2px 0 6px">لكل حجز رقم واتساب مختلف، فلا يمكن تكرار الحجز لنفس الرقم.</p><button type="button" class="btn ghost" id="mycards" style="display:none">بطاقات حجوزاتي المحفوظة</button><button type="button" class="btn ghost" id="switchsham" style="display:none">غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
     <div class="rows">
       <div><span>الخدمة</span><b id="r-s"></b></div><div><span>التاريخ</span><b id="r-d"></b></div>
       <div><span>الوقت</span><b id="r-t"></b></div><div><span>السعر</span><b id="r-p"></b></div><div id="r-ap2row" style="display:none"><span>موعد الخدمة الثانية</span><b id="r-ap2"></b></div><div><span id="r-dpl">دفعة التثبيت</span><b id="r-dp"></b></div><div><span>الدفع</span><b id="r-m"></b></div><div><span>رقم الحجز</span><b id="r-i" class="code"></b></div>
@@ -799,14 +806,6 @@ function saveCardImage(last){
     var file=null;try{file=new File([b],'jolie-mode-booking-'+(last.rec.id||'card')+'.png',{type:'image/png'})}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'بطاقة حجز جولي مود'}).catch(function(){});return res()}
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jolie-mode-booking-'+(last.rec.id||'card')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);flash('تم حفظ البطاقة ✓');res()},'image/png')})})}
-function showLastCard(last){
-  sheet2(function(s,close){
-    s.appendChild(el('h3','','بطاقة حجزكِ'));var img=el('img','cardimg');img.alt='بطاقة الحجز';s.appendChild(img);
-    cardCanvas(last).then(function(c){img.src=c.toDataURL('image/png')});
-    var sv=el('button','btn full','حفظ البطاقة كصورة');sv.type='button';sv.style.marginTop='10px';sv.onclick=function(){saveCardImage(last)};s.appendChild(sv);
-    var w=el('button','wabtn','تواصلي معنا عبر واتساب');w.type='button';w.style.border='0';w.onclick=function(){close();waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(last.rec.id||''))};s.appendChild(w);
-    if(canSwitch(last)){var sw=el('button','btn ghost full','غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش');sw.type='button';sw.style.marginTop='8px';sw.onclick=function(){close();switchSheet(last)};s.appendChild(sw)}
-    var x=el('button','btn ghost full','إغلاق');x.type='button';x.style.marginTop='8px';x.onclick=close;s.appendChild(x)})}
 /* ----- زبونة حجزت «بالحضور» ثم قررت الدفع عبر شام كاش ----- */
 function canSwitch(l){return !!(FS&&l&&l.rec&&l.pay==='cash'&&!l.switched&&S.setup&&S.setup.pay&&S.setup.pay.sham&&/^JM-[A-Z0-9]{6}$/.test(l.rec.id||'')&&(l.rec.status||'')!=='ملغي')}
 function switchSheet(last){
@@ -842,18 +841,51 @@ function switchSheet(last){
       var writes=[{update:{name:fsDoc('switches/'+r.id),fields:{code:fsStr(r.id),payChoice:fsStr(choice),payAmount:fsStr(amount)}}},
         {update:{name:fsDoc('receipts/'+r.id),fields:{code:fsStr(r.id),mime:fsStr(rcp.mime),data:fsStr(rcp.data)}}}];
       fsPost(fsDoc('').replace(/\/$/,'')+':commit',{writes:writes}).then(function(){
-        last.switched=1;try{localStorage.setItem('jm_last',JSON.stringify(last))}catch(e){}
+        last.switched=1;putSaved(last)
         close();var sb=$('switchsham');if(sb)sb.style.display='none';
         if($('dtitle')&&document.body.classList.contains('fin')){$('dtitle').textContent='تم استلام وصلكِ';$('dnote').textContent='سنراجع وصل الدفع ونرسل لكِ رسالة تأكيد على واتساب 🤍';$('r-m').textContent='شام كاش · قيد المراجعة'}
         renderLastBanner();flash('تم إرسال الوصل ✓ سنؤكد حجزكِ قريباً')},function(e){
         go.disabled=false;go.textContent='إرسال الوصل';msg.className='hint err';
         msg.textContent=(e&&e.net)?'تعذّر الاتصال. تأكدي من الإنترنت وأعيدي المحاولة.':'تعذّر الإرسال، ربما تغيّر حجزكِ أو أُرسل الطلب سابقاً. تواصلي معنا عبر واتساب.'})};
     pick.classList.add('ping2')})}
-function lastBooking(){try{var l=JSON.parse(localStorage.getItem('jm_last')||'null');return l&&l.rec&&Date.now()-l.at<45*86400000?l:null}catch(e){return null}}
+var BK='jm_bk';
+function savedList(){var a=null;try{a=JSON.parse(localStorage.getItem(BK)||'null')}catch(e){}
+  if(!a){a=[];try{var l=JSON.parse(localStorage.getItem('jm_last')||'null');if(l&&l.rec)a=[l]}catch(e){}}
+  var now=Date.now();return a.filter(function(x){return x&&x.rec&&now-(x.at||0)<45*86400000})}
+function putSaved(l){var a=savedList().filter(function(x){return x.rec.id!==l.rec.id});a.unshift(l);try{localStorage.setItem(BK,JSON.stringify(a.slice(0,20)))}catch(e){}}
+function lastBooking(){return savedList()[0]||null}
 function renderLastBanner(){
-  var old=document.getElementById('lastcard');if(old)old.remove();var l=lastBooking();if(!l||S.doneFlag||!WIZ)return;
-  var d=el('div','lastcard');d.id='lastcard';d.appendChild(el('span','','لديكِ بطاقة حجز محفوظة: '+(l.rec.id||'')+' · '+longDate(l.rec.date)));var b=el('button','','عرض البطاقة');b.type='button';b.onclick=function(){showLastCard(l)};d.appendChild(b);
+  var old=document.getElementById('lastcard');if(old)old.remove();var a=savedList();
+  var pn=$('phnote');if(pn)pn.style.display=a.length?'block':'none';
+  if(!a.length||S.doneFlag||!WIZ)return;
+  var d=el('div','lastcard');d.id='lastcard';
+  d.appendChild(el('span','',a.length===1?'لديكِ بطاقة حجز محفوظة: '+(a[0].rec.id||'')+' · '+longDate(a[0].rec.date):'لديكِ '+a.length+' بطاقات حجز محفوظة'));
+  var b=el('button','',a.length===1?'عرض البطاقة':'عرض البطاقات');b.type='button';b.onclick=function(){showCards(a,0)};d.appendChild(b);
   var s1=$('s1'),h2=s1.querySelector('h2');s1.insertBefore(d,h2.nextSibling)}
+function showLastCard(last){showCards([last],0)}
+function showCards(list,start){
+  sheet2(function(s,close){
+    var idx=start||0;
+    s.appendChild(el('h3','',list.length>1?'بطاقات حجزكِ ('+list.length+')':'بطاقة حجزكِ'));
+    var cnt=el('div','cardcnt');s.appendChild(cnt);
+    var car=el('div','cardcar');s.appendChild(car);
+    list.forEach(function(l,i){
+      var sl=el('div','cslide'),img=el('img','cardimg');img.alt='بطاقة الحجز';sl.appendChild(img);
+      sl.appendChild(el('div','cname',(l.name||'')+' · '+(l.rec.service||'')));
+      cardCanvas(l).then(function(c){img.src=c.toDataURL('image/png')});car.appendChild(sl)});
+    var acts=el('div','cardacts');s.appendChild(acts);
+    function slideW(){return car.clientWidth||1}
+    function paint(){
+      cnt.textContent=list.length>1?('البطاقة '+(idx+1)+' من '+list.length+(list.length>1?' · مرّري يميناً ويساراً للتنقل':'')):'';
+      acts.innerHTML='';var l=list[idx];
+      var sv=el('button','btn full','حفظ هذه البطاقة كصورة');sv.type='button';sv.onclick=function(){saveCardImage(l)};acts.appendChild(sv);
+      if(canSwitch(l)){var sw=el('button','btn ghost full','غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش');sw.type='button';sw.onclick=function(){close();switchSheet(l)};acts.appendChild(sw)}
+      var w=el('button','wabtn','تواصلي معنا عبر واتساب');w.type='button';w.style.border='0';w.onclick=function(){close();waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(l.rec.id||''))};acts.appendChild(w);
+      var x=el('button','btn ghost full','إغلاق');x.type='button';x.onclick=close;acts.appendChild(x)}
+    var st;car.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){
+      var n=Math.round(Math.abs(car.scrollLeft)/slideW());n=Math.max(0,Math.min(list.length-1,n));if(n!==idx){idx=n;paint()}},90)});
+    paint();
+    if(idx>0)setTimeout(function(){car.scrollLeft=-idx*slideW()},60)})}
 function nameWords(){return $('name').value.trim().split(/\s+/).filter(function(w){return w.length>=2})}
 function nameOk(){var v=$('name').value.trim();return WIZ?(v.length>=2&&nameWords().length>=3):v.length>=2}
 function nameHint(){var h=$('nmhint');if(!h)return;var v=$('name').value.trim(),n=nameWords().length;
@@ -1388,8 +1420,8 @@ $('go').onclick=function(){
     $('r-s').textContent=r.service;$('r-d').textContent=longDate(r.date);$('r-t').textContent=t12(r.time);var a2=$('r-ap2row');if(a2){a2.style.display=r.date2?'':'none';if(r.date2)$('r-ap2').textContent=longDate(r.date2)+' · '+t12(r.time2)}$('r-i').textContent=r.id;$('r-p').textContent=withCur(r.price);$('r-dp').textContent=withCur(r.payAmount||r.deposit||r.price);$('r-dpl').textContent=r.payAmount?'المبلغ المحوَّل':'دفعة التثبيت';
     $('r-m').textContent=S.pay==='sham'?'شام كاش · قيد المراجعة':'بالحضور · بانتظار حضوركِ';
     S.doneFlag=true;clearDraft();document.body.classList.add('fin');
-    var lastB={rec:r,name:$('name').value.trim(),phone:$('phone').value,pay:S.pay,at:Date.now()};try{localStorage.setItem('jm_last',JSON.stringify(lastB))}catch(e){}
-    $('savecard').onclick=function(){saveCardImage(lastB)};var ssb=$('switchsham');if(ssb){ssb.style.display=canSwitch(lastB)?'':'none';ssb.onclick=function(){switchSheet(lastB)}};$('done-wa').onclick=function(){waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(r.id||''))};
+    var lastB={rec:r,name:$('name').value.trim(),phone:$('phone').value,pay:S.pay,at:Date.now()};putSaved(lastB)
+    $('savecard').onclick=function(){saveCardImage(lastB)};$('addnew').onclick=function(){clearDraft();location.reload()};var mc=$('mycards'),sl2=savedList();if(mc){mc.style.display=sl2.length>1?'':'none';mc.textContent='بطاقات حجوزاتي المحفوظة ('+sl2.length+')';mc.onclick=function(){showCards(savedList(),0)}};var ssb=$('switchsham');if(ssb){ssb.style.display=canSwitch(lastB)?'':'none';ssb.onclick=function(){switchSheet(lastB)}};$('done-wa').onclick=function(){waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(r.id||''))};
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})
   }).catch(function(e){showErr(e.message);
     if(/مسبق|لم نجد|تم تثبيت/.test(e.message)){if(FS){setExisting({id:'',status:'بانتظار التأكيد',service:'',date:'',time:''});if(WIZ)setStep(3)}else{var p=normPhone($('phone').value);if(p)call('findMyBooking',p).then(setExisting).catch(function(){})}}
