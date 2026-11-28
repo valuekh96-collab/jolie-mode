@@ -115,6 +115,25 @@ const FN = {
     const s = settings();
     return { items, waMsg: s.waMsg, remindMsg: s.remindMsg, deadline: s.deadline, today: dmDate(), now: stamp(), offer: offerInfo() };
   },
+  async adminDeleteBookings(ids) {
+    const list = (Array.isArray(ids) ? ids : [ids]).map((i) => find(i)).filter(Boolean);
+    need(list.length, 'لا حجوزات للحذف.');
+    need(list.every((b) => b.status === 'ملغي'), 'يمكن حذف الحجوزات الملغاة فقط. ألغي الحجز أولاً.');
+    let n = 0;
+    for (let i = 0; i < list.length; i += 100) {
+      const batch = writeBatch(db);
+      for (const b of list.slice(i, i + 100)) {
+        batch.delete(doc(db, 'bookings', b._doc));
+        batch.delete(doc(db, 'receipts', b._doc));
+        batch.delete(doc(db, 'switches', b.id));
+        const lk = await getDoc(doc(db, 'active', b.phone));
+        if (lk.exists() && lk.data().code === b.id) batch.delete(doc(db, 'active', b.phone));
+        n++;
+      }
+      await batch.commit();
+    }
+    return { ok: true, deleted: n };
+  },
   async adminSwitchToSham(id) {
     const b = find(id); need(b && b.swReq, 'لا يوجد طلب تحويل لهذا الحجز.');
     const batch = writeBatch(db);

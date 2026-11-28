@@ -347,6 +347,7 @@ function detailBody(b){
     act('إلغاء','no',function(x){if(confirm('إلغاء حجز '+b.name+'؟'))setStatus(b,'ملغي',x,false)});
   }else{
     act('استعادة الحجز','ghost',function(x){setStatus(b,b.pay==='شام كاش'?'بانتظار التأكيد':'بانتظار الحضور',x,false)});
+    if(FSA)act('حذف نهائي','no',function(x){if(confirm('حذف حجز '+b.name+' ('+b.id+') نهائياً من النظام؟\nلا يمكن التراجع، وتُحذف بياناته ووصله.'))delSet([b.id],x)});
   }
   d.appendChild(ac);return d;
 }
@@ -464,11 +465,16 @@ function exportCsv(){
   var csv='﻿'+head.map(csvCell).join(',')+NL+rows.join(NL);
   var a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='jolie-mode-bookings-'+(A.today||'')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
   lstore('jm_last_export',new Date().toISOString().slice(0,16).replace('T',' '))}
+function delSet(ids,btn){
+  if(btn){btn.disabled=true;btn.textContent='جارٍ الحذف…'}
+  call('adminDeleteBookings',A.token,ids).then(function(r){[].slice.call(document.querySelectorAll('.shade.det')).forEach(function(x){x.remove()});toast('تم حذف '+r.deleted+' حجز نهائياً');load(true)}).catch(function(e){if(btn){btn.disabled=false;btn.textContent='حذف نهائي'}toast(e.message)})}
 function drawRecords(c){
   var all=A.items,t=paidSums(all.filter(function(x){return x.status==='مثبّت'})),tc=paidSums(all.filter(function(x){return x.status==='ملغي'}));
   var sm=el('div','sums');
   [[all.length,'كل الحجوزات'],[all.filter(function(x){return x.status==='مثبّت'}).length,'المثبّتة'],[(t['']?fmt0(t[''])+' ل.س':'')+(t['']&&t.$?' + ':'')+(t.$?fmt0(t.$)+' $':'')||'0','مجموع المدفوع (المثبّتة)']].forEach(function(x){var d=el('div','sum');d.appendChild(el('b','',x[0]));d.appendChild(el('span','',x[1]));sm.appendChild(d)});c.appendChild(sm);
-  var bar=el('div','acts');bar.style.marginTop='0';var ex=el('button','btn ok','تصدير كل البيانات (Excel / CSV)');ex.type='button';ex.onclick=exportCsv;bar.appendChild(ex);c.appendChild(bar);
+  var bar=el('div','acts');bar.style.marginTop='0';var ex=el('button','btn ok','تصدير كل البيانات (Excel / CSV)');ex.type='button';ex.onclick=exportCsv;bar.appendChild(ex);var cx=all.filter(function(x){return x.status==='ملغي'});
+  if(FSA&&cx.length){var dl=el('button','btn no','حذف كل الحجوزات الملغاة ('+cx.length+') نهائياً');dl.type='button';dl.onclick=function(){if(confirm('سيتم حذف '+cx.length+' حجز ملغى نهائياً من النظام، مع بياناتها ووصولاتها.\nلا يمكن التراجع. هل صدّرتِ نسخة CSV قبل ذلك؟\n\nمتابعة الحذف؟'))delSet(cx.map(function(x){return x.id}),dl)};bar.appendChild(dl)}
+  c.appendChild(bar);
   if(tc['']||tc.$)c.appendChild(el('div','nt','مدفوع على حجوزات ملغاة: '+((tc['']?fmt0(tc[''])+' ل.س':'')+(tc['']&&tc.$?' + ':'')+(tc.$?fmt0(tc.$)+' $':''))+' (لا يدخل في المجموع، راجعيه للاسترداد إن لزم).'));
   var le=lstore('jm_last_export');c.appendChild(el('div','hint',(le?'آخر تصدير: '+le+'. ':'لم تُصدَّر نسخة بعد. ')+'احتفظي بنسخة دورية (مرة في الأسبوع على الأقل): الخطة المجانية من Firebase لا تحفظ نسخاً احتياطية تلقائية.'));
   var ch=el('div','chips2');ch.style.marginTop='10px';[['all','الكل'],['بانتظار التأكيد','بانتظار التأكيد'],['بانتظار الحضور','بالحضور'],['مثبّت','مثبّتة'],['ملغي','ملغاة']].forEach(function(f){var b=el('button','',f[1]);b.type='button';b.setAttribute('aria-pressed',RF===f[0]);b.onclick=function(){RF=f[0];draw()};ch.appendChild(b)});c.appendChild(ch);
