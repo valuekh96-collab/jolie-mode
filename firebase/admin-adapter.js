@@ -20,7 +20,7 @@ const DEF_WA = ['أهلاً {الاسم} 🤍', 'تم تأكيد حجزكِ في
 const DEF_REMIND = ['أهلاً {الاسم} 🤍', 'حجزكِ في جولي مود بانتظار التثبيت.', 'الخدمة: {الخدمة}', 'الموعد: {التاريخ} الساعة {الوقت}',
   'لتثبيت الحجز يرجى الحضور {المهلة}، وإلا سيُعتبر الحجز ملغياً.', 'رقم الحجز: {الرقم}'].join('\n');
 
-const st = { cfg: null, priv: null, bookings: null, unsubs: [], waiters: [], listening: false };
+const st = { cfg: null, priv: null, bookings: null, raw: null, sw: {}, unsubs: [], waiters: [], listening: false };
 const listeners = new Set();
 
 const stamp = (ms = Date.now()) => new Date(ms + 3 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
@@ -41,7 +41,7 @@ function item(d, docId) {
   return {
     id: d.code, _doc: docId || d.code, phone: d.phone, name: d.name, note: d.note || '', date: d.date, time: d.time, date2: d.date2 || '', time2: d.time2 || '', service1: d.serviceName, service2: d.serviceId2 ? d.serviceName2 : '',
     service: compactNames(d.serviceName, d.serviceId2 ? d.serviceName2 : ''), price: d.price,
-    status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham', waSent: d.waSent || '',
+    status: d.status, pay: d.pay === 'sham' ? 'شام كاش' : 'بالحضور', txn: d.txn || '', hasReceipt: d.pay === 'sham' || !!(st.sw && st.sw[d.code]), swReq: (d.pay !== 'sham' && st.sw && st.sw[d.code]) ? { payChoice: st.sw[d.code].payChoice, payAmount: st.sw[d.code].payAmount } : null, waSent: d.waSent || '',
     remindSent: d.remindSent || '', reg: d.reg || '', confirmedAt: d.confirmedAt || '', deposit: d.deposit || '',
     payChoice: d.payChoice || 'min', payAmount: d.payAmount || '', paidAmount: d.paidAmount || '', paidAt: d.paidAt || '', log: d.log || [],
   };
@@ -55,9 +55,10 @@ function startListening() {
   const err = (e) => { console.warn('listen', e && e.code); };
   st.unsubs.push(onSnapshot(doc(db, 'config', 'public'), (s) => { st.cfg = s.exists() ? s.data() : {}; flush(); }, err));
   st.unsubs.push(onSnapshot(doc(db, 'config', 'private'), (s) => { st.priv = s.exists() ? s.data() : {}; flush(); }, err));
-  st.unsubs.push(onSnapshot(collection(db, 'bookings'), (s) => { st.bookings = s.docs.map((d) => item(d.data(), d.id)); flush(); }, err));
+  st.unsubs.push(onSnapshot(collection(db, 'bookings'), (s) => { st.raw = s.docs; st.bookings = st.raw.map((d) => item(d.data(), d.id)); flush(); }, err));
+  st.unsubs.push(onSnapshot(collection(db, 'switches'), (s) => { st.sw = {}; s.docs.forEach((d) => { st.sw[d.id] = d.data(); }); if (st.raw) { st.bookings = st.raw.map((d) => item(d.data(), d.id)); flush(); } }, err));
 }
-function stopListening() { st.unsubs.splice(0).forEach((u) => u()); st.cfg = st.priv = st.bookings = null; st.listening = false; }
+function stopListening() { st.unsubs.splice(0).forEach((u) => u()); st.cfg = st.priv = st.bookings = st.raw = null; st.sw = {}; st.listening = false; }
 const whenReady = () => (ready() ? Promise.resolve() : new Promise((res) => { st.waiters.push(res); }));
 
 function offerInfo() {
@@ -113,6 +114,13 @@ const FN = {
     const items = st.bookings.slice().sort((a, b) => { const ra = rank[a.status] ?? 1, rb = rank[b.status] ?? 1; return ra !== rb ? ra - rb : ((a.date + a.time) < (b.date + b.time) ? -1 : 1); });
     const s = settings();
     return { items, waMsg: s.waMsg, remindMsg: s.remindMsg, deadline: s.deadline, today: dmDate(), now: stamp(), offer: offerInfo() };
+  },
+  async adminSwitchToSham(id) {
+    const b = find(id); need(b && b.swReq, 'لا يوجد طلب تحويل لهذا الحجز.');
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'bookings', b._doc), { pay: 'sham', payChoice: b.swReq.payChoice, payAmount: b.swReq.payAmount, status: 'بانتظار التأكيد', log: arrayUnion(stamp() + ' · حوّلت الزبونة الدفع إلى شام كاش (' + b.swReq.payAmount + ')') });
+    batch.delete(doc(db, 'switches', b.id));
+    await batch.commit(); return { ok: true };
   },
   async adminSetStatus(id, status, extra) {
     need(['مثبّت', 'ملغي', 'بانتظار التأكيد', 'بانتظار الحضور'].includes(status), 'حالة غير صالحة.');
