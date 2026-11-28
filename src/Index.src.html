@@ -532,6 +532,8 @@ body.wiz.cat .stepstrip{display:none}
 @keyframes sdbob{50%{transform:translateY(6px)}}
 body.fin .sdcue,body.nobar .sdcue,body.cat .sdcue{bottom:24px}
 #p2msg:not([style*="display: none"])~#phok{display:none!important}
+.dmore{display:inline-block;margin:12px auto 0;max-width:94%;background:#fff3de;border:1.5px solid #ecd2a3;border-radius:18px;padding:8px 14px;font:700 13.5px/1.5 Cairo,sans-serif;color:var(--bronze-d);cursor:pointer;animation:dmb 1.8s ease-in-out infinite}
+@keyframes dmb{50%{transform:translateY(4px)}}
 #wa-fab{display:none!important}
 body.fin #wa-fab{display:flex!important}
 .hint.ok{color:#2f6a3a;font-weight:700}
@@ -694,7 +696,7 @@ body.cat #s1 h2 .n{display:none}
 
   <section id="done" aria-live="polite">
     <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="tick">✓</div></div>
-    <p class="dhello" id="dhello"></p><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p>
+    <p class="dhello" id="dhello"></p><h2 id="dtitle">تم حجز الموعد</h2><p class="dnote" id="dnote"></p><button type="button" class="dmore" id="dmore">⬇ تابعي للأسفل: بطاقتكِ، الخطوات التالية، وتقييم تجربتكِ ⭐</button>
     <div class="ticket">
       <div class="thead"><b>جولي مود</b><small>بطاقة حجز · دمشق</small></div>
       <div class="rows">
@@ -1433,6 +1435,9 @@ function sdCue(){
   var rest=document.documentElement.scrollHeight-(window.scrollY+window.innerHeight);
   var tp=$('timepill'),tpOn=tp&&tp.style.display!=='none';
   var show=rest>110&&!tpOn;
+  var fin=document.body.classList.contains('fin'),sp=c.querySelector('span');
+  if(sp)sp.textContent=fin?'قيّمي تجربتكِ ⭐ في الأسفل':'اسحبي للأسفل';
+  var rt=$('rate');if(fin&&rt&&rt.style.display!=='none'&&rt.getBoundingClientRect().top<window.innerHeight*.85)show=false;
   c.style.display=show?'':'none'}
 window.addEventListener('scroll',function(){sdCue()},{passive:true});window.addEventListener('resize',function(){sdCue()});
 setInterval(sdCue,700);
@@ -1614,7 +1619,8 @@ $('clrDraft').onclick=function(){clearDraft();location.reload()};
 ['name','phone','note'].forEach(function(i){$(i).addEventListener('input',scheduleSave)});
 
 $('wa-fab').onclick=function(){waSheet()};
-$('sdcue').onclick=function(){window.scrollBy({top:Math.round(window.innerHeight*.6),behavior:'smooth'})};
+$('dmore').onclick=function(){var t=document.querySelector('#done .ticket');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+$('sdcue').onclick=function(){var rt=$('rate');if(document.body.classList.contains('fin')&&rt&&rt.style.display!=='none'&&!rt.classList.contains('done')){rt.scrollIntoView({behavior:'smooth',block:'center'});return}window.scrollBy({top:Math.round(window.innerHeight*.6),behavior:'smooth'})};
 $('timepill').onclick=function(){$('clockbox').scrollIntoView({behavior:'smooth',block:'center'})};$('wz-next').onclick=goNext;$('wz-back').onclick=function(){setStep(S.step-1)};
 $('go').onclick=function(){
   if(S.busy)return;S.busy=true;showErr('');$('go').disabled=true;$('go').textContent='جارٍ الإرسال…';
