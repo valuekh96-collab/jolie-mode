@@ -684,6 +684,7 @@ var tipT;
 function tip(key,text,force){
   /* الإشعار يظهر في كل مرة، ولا يختفي إلا عندما تغلقه المستخدمة، ويعود عند كل فتح جديد للصفحة */
   if(!WIZ||!text)return;
+  var TS={cat:1,svc1:1,svc2:1,start:1,s2:2,split:2,s3:3,s4:4,back:4};if(TS[key]&&TS[key]!==S.step)return;
   var t=$('tip');t.innerHTML='';var p=el('p','',text),x=el('button','','✕');x.type='button';
   x.setAttribute('aria-label','إغلاق');x.onclick=function(){t.style.display='none'};
   t.appendChild(p);t.appendChild(x);t.style.display='flex';t.style.animation='none';void t.offsetWidth;t.style.animation='';
@@ -774,7 +775,7 @@ function renderSteps(){
     var i=el('i');i.appendChild(el('b','',String(n)));b.appendChild(i);b.appendChild(el('span','',STEPN[n-1]));
     b.onclick=function(){if(n<=m&&n!==S.step)setStep(n)};box.appendChild(b)})(n)}
 function setStep(n){
-  if(!WIZ)return;n=Math.max(1,Math.min(4,n));S.step=n;document.body.dataset.step=String(n);
+  if(!WIZ)return;n=Math.max(1,Math.min(4,n));S.step=n;var tp=$('tip');if(tp)tp.style.display='none';document.body.dataset.step=String(n);
   if(n===2){renderSlotbar();renderCashNote2();drawCal();loadTimes()}
   window.scrollTo({top:0,behavior:'smooth'});update();
   var two=S.service&&S.service.combo;
