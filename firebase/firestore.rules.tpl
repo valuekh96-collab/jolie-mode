@@ -49,6 +49,10 @@ service cloud.firestore {
         && d.price is string && d.price.size() >= 1 && d.price.size() <= 80
         && d.deposit is string && d.deposit.size() <= 80
         && d.pay in ['cash', 'sham']
+        // الدفع في الصالون: لا موعد يسبق أول يوم للتثبيت، ولا حجز بعد انتهاء أيام التثبيت
+        && (d.pay == 'sham' || (
+              (c.pay.get('cashFrom', '') == '' || (d.date >= c.pay.get('cashFrom', '') && (d.date2 == '' || d.date2 >= c.pay.get('cashFrom', ''))))
+              && (c.pay.get('cashTo', '') == '' || todayStr() <= c.pay.get('cashTo', ''))))
         && d.payChoice in ['min', 'full', 'custom']
         && d.payAmount is string && d.payAmount.size() <= 80
         // الحد الأدنى دائماً العربون: الحضور بلا مبلغ، وشام كاش إمّا العربون أو الكامل أو مبلغ أعلى

@@ -33,7 +33,7 @@ function fsSetup(){
       .filter(function(s){return s.available}).sort(function(a,b){return a.order-b.order});
     var today=dmDate(now),qr=fsQr(p.qr);
     return {today:today,lastDate:dmDate(now+(h.daysAhead||400)*86400000),open:h.open||'09:30',close:h.close||'19:30',step:h.step||30,services:list,now:now,
-      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
+      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashFrom:p.cashFrom||'',cashTo:p.cashTo||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
 /* نصوص السعر والعربون: نفس قاعدة الخادم القديم */
 function fsCur(s){return s.cur==='$'?'$':''}
 function fsPrice(s,on){var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi;return (s.from?'ابتداءً من ':'')+(hi&&hi>lo?lo+'–'+hi:String(lo))+fsCur(s)}
@@ -71,6 +71,10 @@ function fsBook(d){
   var svc=parts[0],svc2=parts[1]||null;
   var date2=svc2&&d.date2?String(d.date2):'',time2=svc2&&d.date2?String(d.time2||''):'';
   if(date2&&(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(date2)||!/^[0-9]{2}:(00|30)$/.test(time2)))return bad('اختاري موعد الخدمة الثانية.');
+  var pcf=(S.setup&&S.setup.pay)||{};
+  if(d.pay==='cash'){var cf=pcf.cashFrom||'',ct=pcf.cashTo||'';
+    if(cf&&(String(d.date)<cf||(date2&&date2<cf)))return bad('موعدكِ يسبق أول يوم لتثبيت الحجز في الصالون. اختاري شام كاش أو موعداً بعد ذلك.');
+    if(ct&&S.setup&&S.setup.today>ct)return bad('انتهت أيام تثبيت الحجز في الصالون. اختاري شام كاش.')}
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');

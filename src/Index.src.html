@@ -341,6 +341,35 @@ body.wiz .wa-fab{inset-inline-start:auto;inset-inline-end:10px;bottom:148px;widt
 body.wiz.fin .wa-fab,body.wiz.cat .wa-fab{bottom:20px}
 body.wiz .tip{top:58px}
 body.wiz .cats{scroll-margin-top:60px}
+/* ===== شاشة أولى مختصرة + خطوات الدفع الواضحة ===== */
+body.wiz .hero{padding:6px 0 0}
+body.wiz .mirror{width:104px;height:104px}
+body.wiz .ring{width:104px;height:104px}
+body.wiz .hero .logo{width:44px;height:44px;bottom:-20px;border-width:3px}
+body.wiz .hero h1{font-size:26px;margin:26px 0 0}
+body.wiz .hero p,body.wiz .orn{display:none}
+body.wiz .offer{padding:5px 10px}
+body.wiz .offer .row{gap:4px 10px;flex-wrap:wrap;justify-content:center}
+body.wiz .offer .txt{text-align:center}
+body.wiz .offer .tag{display:none!important}
+body.wiz .offer .cdw{display:flex;align-items:center;gap:6px}
+body.wiz .offer .cdl{display:inline;font-size:11.5px;margin:0}
+body.wiz .cd{gap:7px}
+body.wiz .cd div,body.wiz .cd.live div:last-child{min-width:0;background:none;border:0;padding:0;display:flex;align-items:baseline;gap:2px;animation:none}
+body.wiz .cd b{font-size:14px}
+body.wiz .cd small{font-size:11px;color:#e8d3ae}
+body.wiz.nobar #bar{display:none}
+body.wiz.nobar .wa-fab{bottom:20px}
+body.wiz.nobar .wrap{padding-bottom:70px}
+.pay .tx small.two{display:block;line-height:1.75;color:var(--brown2);font-size:14px}
+.pay .tx small.two span{display:block}
+.pay .tx small.two b{font:700 15px Cairo,sans-serif;color:var(--brown)}
+.pay[aria-disabled=true]{opacity:.55}
+.pstep{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font:700 16px Cairo,Tajawal,sans-serif;color:var(--brown)}
+.pstep i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bronze);color:#fff;font:700 14px Cairo,sans-serif;font-style:normal}
+.cashnote2{margin:0 0 10px;padding:10px 12px;border:1.5px solid #e3c9a0;border-radius:12px;background:#fff8ea;font-size:13.5px;line-height:1.75;color:var(--brown2)}
+.d.prec{position:relative}
+.d.prec:after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--bronze)}
 .cathint{margin:10px 0 0;padding:12px 14px;border:1.5px dashed var(--bronze);border-radius:14px;background:#fbf3e6;text-align:center;font-weight:700;color:var(--bronze-d)}
 body.cat .svc{cursor:default}
 body.cat #s1 h2 .n{display:none}
@@ -365,15 +394,16 @@ body.cat #s1 h2 .n{display:none}
 
     <section id="s2" class="off"><h2><span class="n">2</span>اختاري الموعد</h2>
       <div id="slotbar" class="slotbar"></div>
+      <div id="cashnote2" class="cashnote2" style="display:none"></div>
       <div class="cal"><div class="cal-h"><button type="button" class="nav" id="pv" aria-label="الشهر السابق">›</button><select class="msel" id="msel" aria-label="اختيار الشهر"></select><button type="button" class="nav" id="nx" aria-label="الشهر التالي">‹</button></div><div class="grid" id="grid"></div></div>
       <p class="picked" id="picked"></p>
       <div id="times" class="times"></div><p id="thint" class="hint">اختاري تاريخاً لتظهر الأوقات.</p>
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
-      <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"></div>
+      <div id="newonly"><label for="name">الاسم</label><input id="name" autocomplete="name" maxlength="80" placeholder="اسمكِ الكريم"><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
-      <p class="hint err" id="pherr" style="display:none">اكتبي رقماً من 10 أرقام يبدأ بـ 09 (يمكنكِ الكتابة بالأرقام العربية أو الإنجليزية).</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
+      <p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
       <div id="exist" class="exist" style="display:none"><b id="ex-h">لديكِ موعد محجوز بهذا الرقم</b><p class="mine" id="ex-t"></p><p id="ex-p"></p><p class="how">لتعديل الموعد أو إلغائه تواصلي مع الصالون مباشرة:</p><div class="cts"><a href="tel:+963112152887" dir="ltr">011 215 2887</a><a href="tel:+963966111899" dir="ltr">0966 111 899</a><a href="tel:+963961110608" dir="ltr">0961 110 608</a></div><a class="wabtn" href="https://wa.me/963966111899?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%AC%D9%88%D9%84%D9%8A%20%D9%85%D9%88%D8%AF%20%F0%9F%A4%8D%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%20%D8%AD%D8%AC%D8%B2%D9%8A" target="_blank" rel="noopener">واتساب · 0966 111 899</a></div>
       <div id="noteWrap"><label for="note">ملاحظات <span>(اختياري)</span></label><textarea id="note" maxlength="400" placeholder="أي تفصيل تودّين إخبارنا به"></textarea></div>
       <div id="restored" class="restored" style="display:none"><span>استعدنا بياناتكِ المحفوظة 🤍</span><button type="button" class="lnk" id="clrDraft">ابدئي من جديد</button></div>
@@ -382,19 +412,20 @@ body.cat #s1 h2 .n{display:none}
     <section id="s4" class="off"><h2><span class="n">4</span>طريقة الدفع</h2>
       <div id="depcard" class="dep" style="display:none"></div>
       <div class="pays">
-        <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>الدفع بالحضور إلى الصالون</b><small>ادفعي عند زيارتكِ لنا يومي 8 و9 كانون الأول فقط</small></span><em class="rad"></em></button>
+        <button type="button" class="pay" id="pay-cash" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h24l-2.2-7H6.2z"/><path d="M6 12v15h20V12"/><path d="M13 27v-8h6v8"/></svg></i><span class="tx"><b>ادفعي دفعة التثبيت في الصالون</b><small class="two" id="cash-sub">اختاري خدمة وموعداً لتظهر المبالغ</small></span><em class="rad"></em></button>
         <button type="button" class="pay" id="pay-sham" aria-pressed="false"><i class="pi"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3.5"/><path d="M12.5 9h2.5v2.5h-2.5zM17 9h2.5v2.5H17zM12.5 13.5h2.5V16h-2.5zM17 18h2.5v2.5H17z"/></svg></i><span class="tx"><b>شام كاش</b><small id="sham-sub">امسحي الرمز وارفعي صورة الوصل</small></span><em class="rad"></em></button>
       </div>
+      <p class="hint err" id="cash-block" style="display:none"></p>
       <div id="cashBox" class="pbox" style="display:none"><div class="warn" id="cash-note"></div></div>
       <div id="shamBox" class="pbox" style="display:none">
         <div id="payamt" class="payamt" style="display:none"></div>
         <div id="shamPay" style="display:none">
-        <p class="ptitle">ادفعي <em id="amt"></em> عبر شام كاش</p>
+        <h4 class="pstep"><i>2</i>افتحي شام كاش أو احفظي الرمز</h4><p class="ptitle">افتحي تطبيق شام كاش من هاتفكِ وحوّلي <em id="amt"></em></p>
         <div class="qrcard"><div class="qrimg" id="qrimg"></div><div class="qrname" id="qrname"></div><div class="qrhint">امسحي الرمز للدفع</div>
-          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">حفظ الرمز في الهاتف</button></div></div>
+          <div class="qrbtn"><button type="button" id="qrzoom">تكبير</button><button type="button" id="qrsave">احفظي رمز الدفع</button></div></div>
         <div id="walbox" class="walbox"></div>
         <p class="appnote">بعد التحويل من تطبيق شام كاش ارجعي إلى هذه الصفحة وارفعي صورة الوصل. بياناتكِ محفوظة تلقائياً، ولن تضيع إن غادرتِ الصفحة لتفتحي التطبيق.</p>
-        <label style="margin-top:16px">ارفعي صورة وصل الدفع <span>(مطلوبة)</span></label>
+        <h4 class="pstep" style="margin-top:20px"><i>3</i>ارفعي الوصل</h4><label>صورة وصل التحويل <span>(مطلوبة)</span></label>
         <label class="drop" for="rcpt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 22V8M10 14l6-6 6 6"/><path d="M6 24v2.5h20V24"/></svg><span>اختاري صورة الوصل أو ملف PDF</span><small>صورة واضحة لإشعار التحويل · JPG أو PNG أو PDF حتى 4MB</small></label>
         <input type="file" id="rcpt" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none">
         <div id="rprev" class="rprev" style="display:none"></div>
@@ -462,7 +493,7 @@ function fsSetup(){
       .filter(function(s){return s.available}).sort(function(a,b){return a.order-b.order});
     var today=dmDate(now),qr=fsQr(p.qr);
     return {today:today,lastDate:dmDate(now+(h.daysAhead||400)*86400000),open:h.open||'09:30',close:h.close||'19:30',step:h.step||30,services:list,now:now,
-      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
+      offerFrom:c.offerFrom||0,offerEnd:c.offerTo||0,pay:{sham:!!qr,qr:qr,shamName:p.shamName||'',shamAccount:p.shamAccount||'',cashFrom:p.cashFrom||'',cashTo:p.cashTo||'',cashNote:p.cashNote||'',depPct:p.depPct==null?30:p.depPct,maxMB:.3}}})}
 /* نصوص السعر والعربون: نفس قاعدة الخادم القديم */
 function fsCur(s){return s.cur==='$'?'$':''}
 function fsPrice(s,on){var u=on&&s.offer>0,lo=u?s.offer:s.price,hi=u?s.offerHi:s.priceHi;return (s.from?'ابتداءً من ':'')+(hi&&hi>lo?lo+'–'+hi:String(lo))+fsCur(s)}
@@ -500,6 +531,10 @@ function fsBook(d){
   var svc=parts[0],svc2=parts[1]||null;
   var date2=svc2&&d.date2?String(d.date2):'',time2=svc2&&d.date2?String(d.time2||''):'';
   if(date2&&(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(date2)||!/^[0-9]{2}:(00|30)$/.test(time2)))return bad('اختاري موعد الخدمة الثانية.');
+  var pcf=(S.setup&&S.setup.pay)||{};
+  if(d.pay==='cash'){var cf=pcf.cashFrom||'',ct=pcf.cashTo||'';
+    if(cf&&(String(d.date)<cf||(date2&&date2<cf)))return bad('موعدكِ يسبق أول يوم لتثبيت الحجز في الصالون. اختاري شام كاش أو موعداً بعد ذلك.');
+    if(ct&&S.setup&&S.setup.today>ct)return bad('انتهت أيام تثبيت الحجز في الصالون. اختاري شام كاش.')}
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
@@ -621,9 +656,9 @@ function saveQr(){
 /* ----- بيانات المحفظة القابلة للنسخ ----- */
 function renderWallet(){
   var box=$('walbox');if(!box)return;var pc=(S.setup&&S.setup.pay)||{};box.innerHTML='';if(S.pay!=='sham'||!S.service)return;
-  var rows=[];if(pc.shamAccount)rows.push(['رقم الحساب',pc.shamAccount,pc.shamAccount,'رقم الحساب']);if(pc.shamName)rows.push(['اسم صاحب الحساب',pc.shamName,pc.shamName,'الاسم']);
+  var rows=[];if(pc.shamAccount)rows.push(['معرّف الدفع',pc.shamAccount,pc.shamAccount,'معرّف الدفع',null,'نسخ معرّف الدفع']);if(pc.shamName)rows.push(['اسم صاحب الحساب',pc.shamName,pc.shamName,'الاسم']);
   var lab=payChosenLabel(),num=String(lab).replace(/[^\d.]/g,'');if(num&&payChosen())rows.push(['المبلغ المطلوب تحويله',lab,num,'المبلغ',1]);
-  rows.forEach(function(r){var d=el('div','walrow'),l=el('div');l.appendChild(el('span','',r[0]));var bb=el('b','',r[1]);if(r[4]){bb.style.direction='rtl'}l.appendChild(bb);d.appendChild(l);var b=el('button','','نسخ');b.type='button';b.onclick=function(){copyText(r[2],r[3])};d.appendChild(b);box.appendChild(d)})}
+  rows.forEach(function(r){var d=el('div','walrow'),l=el('div');l.appendChild(el('span','',r[0]));var bb=el('b','',r[1]);if(r[4]){bb.style.direction='rtl'}l.appendChild(bb);d.appendChild(l);var b=el('button','',r[5]||'نسخ');b.type='button';b.onclick=function(){copyText(r[2],r[3])};d.appendChild(b);box.appendChild(d)})}
 /* ----- بطاقة الحجز كصورة ----- */
 function wrapText(ctx,text,maxW){var words=String(text).split(' '),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
 function cardCanvas(last){
@@ -676,7 +711,7 @@ function renderSteps(){
     b.onclick=function(){if(n<=m&&n!==S.step)setStep(n)};box.appendChild(b)})(n)}
 function setStep(n){
   if(!WIZ)return;n=Math.max(1,Math.min(4,n));S.step=n;document.body.dataset.step=String(n);
-  if(n===2){renderSlotbar();drawCal();loadTimes()}
+  if(n===2){renderSlotbar();renderCashNote2();drawCal();loadTimes()}
   window.scrollTo({top:0,behavior:'smooth'});update();
   var two=S.service&&S.service.combo;
   if(n===2)tip('s2',two?'اختاري اليوم من التقويم ثم الساعة. وإن أردتِ كل خدمة في يوم مختلف فاضغطي «موعد لكل خدمة».':'اختاري اليوم من التقويم ثم الساعة المناسبة لكِ.');
@@ -780,7 +815,7 @@ function drawCal(){
   WK.forEach(function(w){g.appendChild(el('div','wd',w))});
   var first=new Date(Date.UTC(c.y,c.m-1,1,12)).getUTCDay(),lead=(first+1)%7,n=new Date(Date.UTC(c.y,c.m,0,12)).getUTCDate();
   for(var i=0;i<lead;i++)g.appendChild(el('div'));
-  for(var d=1;d<=n;d++){var k=ymd(c.y,c.m,d),b=el('button','d'+(k===S.setup.today?' today':''),d);b.type='button';b.dataset.d=k;
+  for(var d=1;d<=n;d++){var k=ymd(c.y,c.m,d),b=el('button','d'+(k===S.setup.today?' today':'')+((payCfg().cashFrom&&k<payCfg().cashFrom&&k>=S.setup.today)?' prec':''),d);b.type='button';b.dataset.d=k;
     b.disabled=k<S.setup.today||k>S.setup.lastDate;b.setAttribute('aria-pressed',k===S.date);b.onclick=function(){pickDate(this.dataset.d)};g.appendChild(b)}
 }
 function pickDate(d){
@@ -841,6 +876,37 @@ function renderDep(){
   b.appendChild(el('b','',d.amt+' '+d.cur));
   if(d.custom)b.appendChild(el('div','rest',d.rest>0?'والباقي '+fmt(d.rest)+' '+d.cur+' تدفعينه عند حضوركِ':'والباقي تدفعينه عند حضوركِ'))}
 S.payChoice='';S.payCustom=0;
+function payCfg(){return (S.setup&&S.setup.pay)||{}}
+function dmTxt(d){var p=parts(d);return p.d+' '+MONTHS[p.m-1]}
+function rangeTxt(){var f=payCfg().cashFrom||'',t=payCfg().cashTo||'';
+  if(f&&t&&f!==t){var a=parts(f),b=parts(t);if(a.m===b.m&&b.d===a.d+1)return 'يومي '+a.d+' و'+b.d+' '+MONTHS[a.m-1];return 'من '+dmTxt(f)+' إلى '+dmTxt(t)}
+  return f?('يوم '+dmTxt(f)):(t?('حتى '+dmTxt(t)):'')}
+/* سبب تعذّر دفع التثبيت في الصالون لهذا الحجز (فارغ = ممكن) */
+function cashBlock(){
+  var f=payCfg().cashFrom||'',t=payCfg().cashTo||'';if(!f&&!t)return '';
+  var ds=[S.slots[0]&&S.slots[0].date];if(S.split&&S.service&&S.service.combo)ds.push(S.slots[1]&&S.slots[1].date);
+  if(f&&ds.some(function(x){return x&&x<f}))return 'موعدكِ يسبق '+dmTxt(f)+'، وهو أول يوم يمكنكِ فيه تثبيت الحجز في الصالون. اختاري شام كاش أو غيّري الموعد.';
+  if(t&&S.setup&&S.setup.today>t)return 'انتهت أيام تثبيت الحجز في الصالون ('+rangeTxt()+'). اختاري شام كاش.';
+  return ''}
+function renderCashNote2(){
+  var b=$('cashnote2');if(!b)return;var f=payCfg().cashFrom||'',t=payCfg().cashTo||'';
+  if(!WIZ||(!f&&!t)){b.style.display='none';return}
+  b.style.display='';b.innerHTML='';
+  b.appendChild(document.createTextNode('دفع دفعة التثبيت في الصالون متاح '+rangeTxt()+' فقط'+(f?('، فيجب أن يكون الموعد في '+dmTxt(f)+' أو بعده'):'')+'. أما الدفع عبر شام كاش فيناسب أي موعد.'));
+  if(f){var n=el('div','');n.style.marginTop='4px';n.style.color='#74502a';n.textContent='● الأيام المعلَّمة بنقطة (قبل '+dmTxt(f)+'): شام كاش فقط.';b.appendChild(n)}}
+function renderCashOpt(){
+  var sm=$('cash-sub');if(!sm)return;var blk=cashBlock(),pc=$('pay-cash');
+  pc.setAttribute('aria-disabled',blk?'true':'false');
+  var hb=$('cash-block');hb.textContent=blk;hb.style.display=blk?'block':'none';
+  if(blk&&S.pay==='cash'){S.pay='';pc.setAttribute('aria-pressed','false');$('cashBox').style.display='none'}
+  if(!S.service){sm.textContent='اختاري خدمة وموعداً لتظهر المبالغ';return}
+  var ei=amtInfo(),di=depositInfo(S.service),l1=ei?unitAmt(ei.min,ei.k):(di.amt+' '+di.cur);
+  sm.innerHTML='';var a=el('span');a.appendChild(el('b','',l1));a.appendChild(document.createTextNode(' لتثبيت الموعد'));sm.appendChild(a);
+  var b=el('span');
+  if(ei&&ei.tot!=null&&ei.tot>ei.min){b.appendChild(el('b','',unitAmt(ei.tot-ei.min,ei.k)));b.appendChild(document.createTextNode(' يوم الخدمة'))}
+  else if(ei&&ei.tot!=null)b.appendChild(document.createTextNode('لا يتبقى شيء يوم الخدمة'));
+  else b.appendChild(document.createTextNode('الباقي يُحدَّد يوم الخدمة'));
+  sm.appendChild(b)}
 function amtOptions(){var e=amtInfo();return !!(e&&(e.tot==null||e.tot>e.min))}
 /* طريقة الدفع (الرمز والوصل) لا تظهر حتى تحدّد الزبونة المبلغ: العربون، أو الكامل، أو مبلغاً ضمن الحدّين */
 function payChosen(){if(S.pay!=='sham'||!S.service)return false;if(!amtOptions())return true;return S.payChoice==='min'||S.payChoice==='full'||(S.payChoice==='custom'&&customOk())}
@@ -856,7 +922,7 @@ function customOk(){var e=amtInfo();return !!(e&&S.payCustom>=e.min&&(e.tot==nul
 function renderPayAmt(){
   var box=$('payamt');if(!box)return;var sig=S.pay+'|'+(S.service&&S.service.id)+'|'+S.payChoice+'|'+S.offerActive;if(box._sig===sig)return;box._sig=sig;
   box.innerHTML='';if(S.pay!=='sham'||!S.service){box.style.display='none';return}
-  var ei=amtInfo();box.style.display='';box.appendChild(el('label','',(ei&&ei.tot>ei.min)?'كم تريدين أن تدفعي الآن؟ اختاري لتظهر طريقة الدفع':'المبلغ المطلوب'));
+  var ei=amtInfo();box.style.display='';var hd=el('h4','pstep');hd.appendChild(el('i','','1'));hd.appendChild(document.createTextNode(amtOptions()?'اختاري المبلغ الذي ستدفعينه الآن':'المبلغ المطلوب'));box.appendChild(hd);
   if(!ei||(ei.tot!=null&&ei.tot<=ei.min)){box.appendChild(el('div','hint','تدفعين دفعة التثبيت المطلوبة، ويُحدَّد الباقي عند حضوركِ.'));return}
   var fixed=ei.tot!=null,opts=[['min','العربون فقط',fixed?'والباقي '+unitAmt(ei.tot-ei.min,ei.k)+' تدفعينه عند الحضور':'السعر النهائي يحدّده الصالون، والباقي يُدفع عند الحضور',unitAmt(ei.min,ei.k)]];
   if(fixed)opts.push(['full','المبلغ كاملاً','لا يتبقى عليكِ شيء',unitAmt(ei.tot,ei.k)]);
@@ -884,8 +950,10 @@ function update(){
     else if(n===2){var sl=S.slots;sm.textContent=slotOk(sl[0])?((S.split?'الأولى: ':'')+longDate(sl[0].date)+' · '+t12(sl[0].time)+(S.split&&slotOk(sl[1])?' | الثانية: '+longDate(sl[1].date)+' · '+t12(sl[1].time):'')):'اختاري اليوم ثم الساعة'}
     else if(n===3)sm.textContent=S.existing?txt:(!nameOk()?'اكتبي اسمكِ':!normPhone($('phone').value)?'اكتبي رقم واتساب صحيحاً':'بياناتكِ جاهزة ✓');
     else sm.textContent=txt;
+    document.body.classList.toggle('nobar',n===1&&!S.service);
+    $('wz-next').textContent=['','اختاري الموعد','أدخلي بياناتكِ','اختاري طريقة الدفع'][n]||'متابعة';
     $('wz-next').style.display=n<4?'':'none';$('wz-next').disabled=!stepOk(n);$('wz-back').style.display=n>1?'':'none';$('go').style.display=n===4?'':'none';renderSteps()}
-  $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();renderWallet();
+  $('amt').textContent=S.service?payChosenLabel():'';renderDep();renderPayAmt();renderWallet();renderCashOpt();
   var gate=$('shamPay'),open=payChosen();if(gate){var was=gate.style.display!=='none';gate.style.display=open?'':'none';
     if(open&&!was&&gate.dataset.seen!=='1'){gate.dataset.seen='1';setTimeout(function(){gate.scrollIntoView({behavior:'smooth',block:'start'})},120)}if(!open)gate.dataset.seen=''}
 }
@@ -917,10 +985,12 @@ function phoneChanged(){
 }
 $('name').oninput=update;$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=cleanPhone(this.value),n=normPhone(v);if(n){this.value=n;$('pherr').style.display='none';$('phok').style.display='block'}else{$('phok').style.display='none';$('pherr').style.display=v?'block':'none'}update()};
-$('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();update()};
+$('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();$('nmerr').style.display=this.value&&this.value.length<2?'block':(this.value?'none':'block');update()};
+$('name').addEventListener('input',function(){$('nmerr').style.display='none'});
 $('txn').addEventListener('input',function(){var v=latinDigits(this.value).replace(/\s+/g,'');if(v!==this.value)this.value=v});
 /* ---------- الدفع ---------- */
 function selectPay(p){
+  if(p==='cash'&&cashBlock()){renderCashOpt();return}
   S.pay=p;$('pay-cash').setAttribute('aria-pressed',p==='cash');$('pay-sham').setAttribute('aria-pressed',p==='sham');
   $('cashBox').style.display=p==='cash'?'block':'none';$('shamBox').style.display=p==='sham'?'block':'none';
   scheduleSave();update();

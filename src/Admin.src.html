@@ -504,7 +504,9 @@ function payCard(){
   var pc=field('نسبة العربون من سعر الخدمة بعد العرض (%)','number',s.depPct,{hint:'30 = ثلاثون بالمئة. اكتبي 100 ليكون كامل المبلغ. تغيير خدمة بعينها من عمود «دفعة التثبيت» في جدول الخدمات.'});pc.i.min=1;pc.i.max=100;pc.i.inputMode='numeric';d.appendChild(pc.w);
   var cn=field('ملاحظة الدفع بالحضور (تظهر للزبونة)','area',s.cashNote);cn.i.style.minHeight='76px';d.appendChild(cn.w);
   var dl=field('مهلة التثبيت بالحضور (تُكتب في رسالة التذكير)','text',s.deadline,{hint:'مثال: خلال يومي 8 و 9 كانون الأول'});d.appendChild(dl.w);
-  d.appendChild(saveBtn('حفظ إعدادات الدفع',function(b){doSave(b,{qr:q.i.value,shamName:nm.i.value,shamAccount:ac.i.value,depPct:pc.i.value,cashNote:cn.i.value,deadline:dl.i.value},'',function(r){pvSet(r.qrPreview)})}));
+  var cf=field('أول يوم يمكن فيه تثبيت الحجز في الصالون','date',s.cashFrom||'',{hint:'لا تقبل الصفحة دفع التثبيت في الصالون لموعد يسبق هذا اليوم (شام كاش يبقى متاحاً). اتركيه فارغاً لإلغاء القيد.'});d.appendChild(cf.w);
+  var ct=field('آخر يوم يمكن فيه تثبيت الحجز في الصالون','date',s.cashTo||'',{hint:'بعد هذا اليوم لا يُقبل الدفع في الصالون.'});d.appendChild(ct.w);
+  d.appendChild(saveBtn('حفظ إعدادات الدفع',function(b){doSave(b,{qr:q.i.value,shamName:nm.i.value,shamAccount:ac.i.value,cashFrom:cf.i.value,cashTo:ct.i.value,depPct:pc.i.value,cashNote:cn.i.value,deadline:dl.i.value},'',function(r){pvSet(r.qrPreview)})}));
   return d}
 var VARS=['{الاسم}','{الخدمة}','{التاريخ}','{الوقت}','{الرقم}'];
 function msgBox(label,val,extraVar,sample){

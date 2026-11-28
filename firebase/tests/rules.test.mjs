@@ -155,6 +155,14 @@ await t('accepted: two different services in one booking', (async () => { await 
 await t('accepted: sham paying the full amount', (async () => { await reset(); await assertSucceeds(book(anon(), sham({ payChoice: 'full', payAmount: '2000' }), receipt())); })());
 await t('accepted: sham paying a custom amount above the deposit', (async () => { await reset(); await assertSucceeds(book(anon(), sham({ payChoice: 'custom', payAmount: '1200' }), receipt())); })());
 await t('accepted: two services on two different days', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ serviceId2: 'cut', serviceName2: 'قص', date2: day(5), time2: '15:30', price: '2000 + 750' }))); })());
+const payOver = (o) => ({ pay: { qr: '', shamName: '', cashNote: 'x', depPct: 30, ...o } });
+await t('cash before the first in-salon day is refused', (async () => { await reset(payOver({ cashFrom: day(5), cashTo: day(6) })); await assertFails(book(anon(), booking({ date: day(3) }))); })());
+await t('cash on the first in-salon day is accepted', (async () => { await reset(payOver({ cashFrom: day(5), cashTo: day(6) })); await assertSucceeds(book(anon(), booking({ date: day(5) }))); })());
+await t('the second appointment must not precede it either', (async () => { await reset(payOver({ cashFrom: day(5), cashTo: day(6) })); await assertFails(book(anon(), booking({ date: day(5), serviceId2: 'cut', serviceName2: 'قص', date2: day(4), time2: '10:00' }))); })());
+await t('shamcash is allowed before that day', (async () => { await reset(payOver({ cashFrom: day(5), cashTo: day(6) })); await assertSucceeds(book(anon(), sham({ date: day(3) }), receipt())); })());
+await t('cash after the in-salon days ended is refused', (async () => { await reset(payOver({ cashFrom: day(-3), cashTo: day(-1) })); await assertFails(book(anon(), booking({ date: day(3) }))); })());
+await t('shamcash still works after those days', (async () => { await reset(payOver({ cashFrom: day(-3), cashTo: day(-1) })); await assertSucceeds(book(anon(), sham({ date: day(3) }), receipt())); })());
+await t('no window configured: cash is unrestricted', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(1) }))); })());
 await t('accepted: today as the date', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ date: day(0), time: '19:30' }))); })());
 await t('accepted: first slot 09:30', (async () => { await reset(); await assertSucceeds(book(anon(), booking({ time: '09:30' }))); })());
 
