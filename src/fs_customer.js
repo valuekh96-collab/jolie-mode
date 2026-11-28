@@ -80,6 +80,7 @@ function fsBook(d){
     if(cf&&(String(d.date)<cf||(date2&&date2<cf)))return bad('موعدكِ يسبق أول يوم لتثبيت الحجز في الصالون. اختاري شام كاش أو موعداً بعد ذلك.');
     if(ct&&S.setup&&S.setup.today>ct)return bad('انتهت أيام تثبيت الحجز في الصالون. اختاري شام كاش.')}
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
+  if(!/^[ء-يٱ-ۓً-ْـ ]+$/.test(name))return bad('اكتبي اسمكِ بالأحرف العربية فقط.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
   if(d.pay!=='cash'&&d.pay!=='sham')return bad('اختاري طريقة الدفع.');

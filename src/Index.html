@@ -653,7 +653,7 @@ body.cat #s1 h2 .n{display:none}
     </section>
 
     <section id="s3" class="off"><h2><span class="n">3</span>بياناتكِ</h2>
-      <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
+      <div id="newonly"><label for="name">الاسم الثلاثي <span class="must">مهم</span></label><input id="name" lang="ar" autocomplete="name" maxlength="80" placeholder="مثال: سارة محمد الأحمد"><p class="nmhint" id="nmhint">✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.</p><p class="hint err" id="nmerr" style="display:none">اكتبي اسمكِ (حرفان على الأقل).</p></div>
       <label for="phone">رقم الواتساب <span>(نتواصل معكِ عليه)</span></label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
       <label for="phone2">أعيدي كتابة رقم الواتساب للتأكيد <span>(حتى لا يحدث خطأ)</span></label><input id="phone2" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" dir="ltr" style="text-align:right" placeholder="09XXXXXXXX">
       <p class="hint" id="p2msg" style="display:none"></p><p class="hint err" id="pherr" style="display:none">أكملي رقم واتساب من 10 أرقام، مثل 09XXXXXXXX</p><p class="hint" id="phnote" style="display:none">لكل حجز رقم واتساب مختلف. لحجز قريبة أو صديقة استخدمي رقمها.</p><p class="hint ok" id="phok" style="display:none">✓ رقم صحيح</p>
@@ -803,6 +803,7 @@ function fsBook(d){
     if(cf&&(String(d.date)<cf||(date2&&date2<cf)))return bad('موعدكِ يسبق أول يوم لتثبيت الحجز في الصالون. اختاري شام كاش أو موعداً بعد ذلك.');
     if(ct&&S.setup&&S.setup.today>ct)return bad('انتهت أيام تثبيت الحجز في الصالون. اختاري شام كاش.')}
   if(!phone)return bad('اكتبي رقم واتساب صحيحاً.');
+  if(!/^[ء-يٱ-ۓً-ْـ ]+$/.test(name))return bad('اكتبي اسمكِ بالأحرف العربية فقط.');
   if(name.length<2||name.length>80)return bad('اكتبي اسمكِ (حرفان على الأقل).');
   if(note.length>400)return bad('الملاحظات طويلة. اختصريها قليلاً.');
   if(d.pay!=='cash'&&d.pay!=='sham')return bad('اختاري طريقة الدفع.');
@@ -1054,7 +1055,12 @@ function showCards(list,start){
     if(idx>0)setTimeout(function(){car.scrollLeft=-idx*slideW()},60)})}
 function nameWords(){return $('name').value.trim().split(/\s+/).filter(function(w){return w.length>=2})}
 function nameOk(){var v=$('name').value.trim();return WIZ?(v.length>=2&&nameWords().length>=3):v.length>=2}
-function nameHint(){var h=$('nmhint');if(!h)return;var v=$('name').value.trim(),n=nameWords().length;
+var AR_OK=/[^ء-يٱ-ۓً-ْـ ]/g,NAMEFLASH=0,NAMEFT;
+function nameFilter(){var el_=$('name'),v=el_.value,c=v.replace(AR_OK,'');
+  if(c!==v){var pos=el_.selectionStart-(v.length-c.length);el_.value=c;try{el_.setSelectionRange(pos,pos)}catch(e){}
+    NAMEFLASH=1;clearTimeout(NAMEFT);NAMEFT=setTimeout(function(){NAMEFLASH=0;nameHint()},2600)}}
+function nameHint(){var h=$('nmhint');if(!h)return;
+  if(NAMEFLASH){h.className='nmhint warn';h.innerHTML='✋ اكتبي الاسم <b>بالأحرف العربية فقط</b> (بدون أرقام أو حروف إنجليزية)';return}var v=$('name').value.trim(),n=nameWords().length;
   if(!v){h.className='nmhint';h.innerHTML='✍️ اكتبي <b>اسمكِ + اسم الأب + الكنية</b> كما في الهوية، فنتعرّف على حجزكِ عند وصولكِ.'}
   else if(n>=3){h.className='nmhint ok';h.innerHTML='✓ شكراً، الاسم الثلاثي مكتمل'}
   else{h.className='nmhint warn';h.innerHTML='⚠️ بقي '+(3-n===1?'جزء واحد':'جزءان')+': اكتبي <b>الاسم الثلاثي</b> (اسمكِ + اسم الأب + الكنية)'}}
@@ -1503,7 +1509,7 @@ function phoneChanged(){phone2Msg();
   if(!p){lseq++;setExisting(null);return}
   lt=setTimeout(function(){var q=++lseq;call('findMyBooking',p).then(function(b){if(q===lseq)setExisting(b)}).catch(function(){})},450);update();
 }
-$('name').oninput=function(){nameHint();update()};$('phone2').oninput=function(){phone2Msg();update()};$('phone').oninput=phoneChanged;
+$('name').oninput=function(){nameFilter();nameHint();update()};$('phone2').oninput=function(){phone2Msg();update()};$('phone').oninput=phoneChanged;
 $('phone').onblur=function(){var v=cleanPhone(this.value),n=normPhone(v);if(n){this.value=n;$('pherr').style.display='none';$('phok').style.display='block'}else{$('phok').style.display='none';$('pherr').style.display=v?'block':'none'}update()};
 $('name').onblur=function(){this.value=this.value.replace(/\s+/g,' ').trim();$('nmerr').style.display=this.value&&this.value.length<2?'block':(this.value?'none':'block');update()};
 $('name').addEventListener('input',function(){$('nmerr').style.display='none'});
