@@ -82,6 +82,18 @@ service cloud.firestore {
               : !existsAfter(/databases/$(database)/documents/receipts/$(id)));
     }
 
+    // تقييم تجربة الحجز: مرة واحدة لكل حجز حقيقي، نجوم 1-5 وملاحظة اختيارية
+    function validFeedback(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['code', 'stars', 'comment', 'createdAt'])
+        && id.matches('^JM-[A-Z0-9]{6}$')
+        && d.code == id
+        && d.stars is int && d.stars >= 1 && d.stars <= 5
+        && d.comment is string && d.comment.size() <= 400
+        && d.createdAt == request.time
+        && exists(/databases/$(database)/documents/bookings/$(id));
+    }
+
     function validReceipt(id) {
       let d = request.resource.data;
       return d.keys().hasOnly(['code', 'mime', 'data'])
@@ -123,6 +135,11 @@ service cloud.firestore {
     match /bookings/{id} {
       allow read, update, delete: if isAdmin();
       allow create: if isAdmin() || validBooking(id);
+    }
+
+    match /feedback/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || validFeedback(id);
     }
 
     match /switches/{id} {

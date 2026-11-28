@@ -187,6 +187,22 @@ await seedCash(); await t('receipt alone (no switch) on cash booking refused', a
 await seedCash(); await assertSucceeds(swBatch(anon(), 'JM-ABC123')); await t('switch: cannot be repeated', assertFails(swBatch(anon(), 'JM-ABC123')));
 await seedCash(); await t('switches: public cannot read', assertFails(getDoc(doc(anon(), 'switches', 'JM-ABC123'))));
 
+
+// ---- تقييم التجربة ----
+const fb = (db, id = 'JM-ABC123', over = {}) => setDoc(doc(db, 'feedback', id), { code: id, stars: 5, comment: 'جميل', createdAt: serverTimestamp(), ...over });
+await seedCash(); await t('feedback: customer can rate an existing booking', assertSucceeds(fb(anon())));
+await seedCash(); await t('feedback: stars 0 refused', assertFails(fb(anon(), 'JM-ABC123', { stars: 0 })));
+await seedCash(); await t('feedback: stars 6 refused', assertFails(fb(anon(), 'JM-ABC123', { stars: 6 })));
+await seedCash(); await t('feedback: stars as string refused', assertFails(fb(anon(), 'JM-ABC123', { stars: '5' })));
+await seedCash(); await t('feedback: comment too long refused', assertFails(fb(anon(), 'JM-ABC123', { comment: 'x'.repeat(401) })));
+await seedCash(); await t('feedback: extra field refused', assertFails(fb(anon(), 'JM-ABC123', { evil: 1 })));
+await seedCash(); await t('feedback: code mismatch refused', assertFails(fb(anon(), 'JM-ABC123', { code: 'JM-ZZZZZZ' })));
+await reset(); await t('feedback: no booking refused', assertFails(fb(anon())));
+await seedCash(); await assertSucceeds(fb(anon())); await t('feedback: cannot be rewritten', assertFails(fb(anon(), 'JM-ABC123', { stars: 1 })));
+await seedCash(); await assertSucceeds(fb(anon())); await t('feedback: public cannot read', assertFails(getDoc(doc(anon(), 'feedback', 'JM-ABC123'))));
+await seedCash(); await assertSucceeds(fb(anon())); await t('feedback: admin can read', assertSucceeds(getDoc(doc(adminDb(), 'feedback', 'JM-ABC123'))));
+
+
 await env.cleanup();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

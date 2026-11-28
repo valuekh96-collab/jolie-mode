@@ -4,7 +4,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword } from 'firebase/auth';
 import {
   initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, onSnapshot,
-  collection, FieldPath, deleteField, writeBatch, arrayUnion,
+  collection, getDocs, FieldPath, deleteField, writeBatch, arrayUnion,
 } from 'firebase/firestore';
 
 const CFG = __FB_CONFIG__;
@@ -114,6 +114,13 @@ const FN = {
     const items = st.bookings.slice().sort((a, b) => { const ra = rank[a.status] ?? 1, rb = rank[b.status] ?? 1; return ra !== rb ? ra - rb : ((a.date + a.time) < (b.date + b.time) ? -1 : 1); });
     const s = settings();
     return { items, waMsg: s.waMsg, remindMsg: s.remindMsg, deadline: s.deadline, today: dmDate(), now: stamp(), offer: offerInfo() };
+  },
+  async adminFeedback() {
+    const snap = await getDocs(collection(db, 'feedback'));
+    const items = snap.docs.map((d) => { const v = d.data(); const b = find(v.code); return { code: v.code, stars: v.stars, comment: v.comment || '', at: v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0, name: b ? b.name : '', service: b ? b.service : '' }; }).sort((p, q) => q.at - p.at);
+    const n = items.length, avg = n ? items.reduce((s, i) => s + i.stars, 0) / n : 0;
+    const dist = [0, 0, 0, 0, 0, 0]; items.forEach((i) => { dist[i.stars]++; });
+    return { items, count: n, avg, dist };
   },
   async adminDeleteBookings(ids) {
     const list = (Array.isArray(ids) ? ids : [ids]).map((i) => find(i)).filter(Boolean);

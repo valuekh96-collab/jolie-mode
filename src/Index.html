@@ -481,6 +481,20 @@ body.fin .stepstrip{display:none}
 #addnew{background:#fff;color:var(--bronze-d);border:2px solid var(--bronze);box-shadow:none}
 .dact .hint{margin:-4px 0 4px!important;font-size:13px}
 .dact .wabtn{border-radius:16px}
+.rate{margin:18px 2px 0;padding:18px 16px;border-radius:20px;background:linear-gradient(180deg,#fffdf8,#fbf1dd);border:1.5px solid #e3c9a0;text-align:center}
+.rate h4{margin:0;font:700 17px Cairo,sans-serif;color:var(--brown)}.rsub{margin:2px 0 10px;font-size:13.5px;color:var(--muted)}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars button{font-size:40px;line-height:1;background:none;border:0;padding:2px 3px;cursor:pointer;color:#e0d3bd;transition:transform .15s,color .15s}
+.stars button.on{color:#e8a43a;text-shadow:0 3px 10px rgba(232,164,58,.5)}
+.stars button:active{transform:scale(1.25)}
+.stars button.pop{animation:starpop .35s ease}
+@keyframes starpop{50%{transform:scale(1.4) rotate(-8deg)}}
+.rlabel{min-height:26px;margin-top:4px;font:700 16px Cairo,sans-serif;color:var(--bronze-d)}
+#rtext{display:block;width:100%;margin-top:8px;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;resize:none}
+#rsend{margin-top:10px;width:100%;font:700 16px Cairo,sans-serif;color:#fff;background:linear-gradient(180deg,#b88a5a,#8f6638);border:0;border-radius:14px;padding:13px;cursor:pointer;box-shadow:0 8px 18px -10px rgba(143,102,56,.8)}
+#rsend:disabled{opacity:.6}
+.rate.done .stars button{cursor:default}
+.rthanks{font:700 17px Cairo,sans-serif;color:#2f6a3a;margin-top:6px}
 .hint.ok{color:#2f6a3a;font-weight:700}
 .walbox{margin:12px 0 0}
 .walrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
@@ -643,6 +657,10 @@ body.cat #s1 h2 .n{display:none}
       <div class="tfoot"><small>رقم الحجز</small><b id="r-i" class="code"></b></div>
     </div>
     <div class="dsteps" id="dsteps"></div>
+    <div class="rate" id="rate" style="display:none"><h4>كيف كانت تجربة الحجز؟</h4><p class="rsub">تقييمكِ يساعدنا على تحسين الخدمة 🤍</p>
+      <div class="stars" id="stars" role="radiogroup" aria-label="تقييم التجربة"></div><div class="rlabel" id="rlabel"></div>
+      <textarea id="rtext" maxlength="400" rows="3" placeholder="ما رأيكِ؟ أخبرينا كيف نصبح أفضل (اختياري)" style="display:none"></textarea>
+      <button type="button" class="btn" id="rsend" style="display:none">إرسال تقييمي</button></div>
     <div class="dact"><button type="button" class="btn" id="savecard">حفظ بطاقة الحجز كصورة</button><button type="button" class="btn" id="addnew">إضافة حجز جديد (لقريبة أو صديقة)</button><p class="hint" style="text-align:center;margin:-2px 0 6px">لكل حجز رقم واتساب مختلف، فلا يمكن تكرار الحجز لنفس الرقم.</p><button type="button" class="btn ghost" id="mycards" style="display:none">بطاقات حجوزاتي المحفوظة</button><button type="button" class="btn ghost" id="switchsham" style="display:none">غيّرتِ رأيكِ؟ ادفعي الآن عبر شام كاش</button><button type="button" class="wabtn" id="done-wa" style="border:0;cursor:pointer">تواصلي معنا عبر واتساب</button></div>
   </section>
 </div>
@@ -939,6 +957,23 @@ function savedList(){var a=null;try{a=JSON.parse(localStorage.getItem(BK)||'null
   if(!a){a=[];try{var l=JSON.parse(localStorage.getItem('jm_last')||'null');if(l&&l.rec)a=[l]}catch(e){}}
   var now=Date.now();return a.filter(function(x){return x&&x.rec&&now-(x.at||0)<45*86400000})}
 function putSaved(l){var a=savedList().filter(function(x){return x.rec.id!==l.rec.id});a.unshift(l);try{localStorage.setItem(BK,JSON.stringify(a.slice(0,20)))}catch(e){}}
+/* ----- تقييم تجربة الحجز ----- */
+var RL=['','مؤسف 😞','يحتاج تحسيناً 😕','جيدة 🙂','جميلة 😊','رائعة! 🤩'];
+function initRate(id){
+  var box=$('rate');if(!box||!FS||!/^JM-[A-Z0-9]{6}$/.test(id||''))return;
+  var key='jm_fb_'+id,done=false;try{done=!!localStorage.getItem(key)}catch(e){}
+  box.style.display='';var st=$('stars'),lb=$('rlabel'),tx=$('rtext'),sd=$('rsend'),val=0;
+  st.innerHTML='';
+  function thanks(){st.style.display='none';tx.style.display='none';sd.style.display='none';lb.textContent='';box.classList.add('done');
+    var h=box.querySelector('h4'),p=box.querySelector('.rsub');if(h)h.textContent='شكراً لتقييمكِ 🤍';if(p)p.textContent='رأيكِ يهمنا ويساعدنا لنكون أفضل دائماً.'}
+  if(done){thanks();return}
+  for(var i=1;i<=5;i++)(function(i){var b=el('button','','★');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',i+' من 5');
+    b.onclick=function(){val=i;[].forEach.call(st.children,function(x,k){x.classList.toggle('on',k<i)});b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+      lb.textContent=RL[i];tx.style.display='block';sd.style.display='block'};st.appendChild(b)})(i);
+  sd.onclick=function(){
+    if(!val)return;sd.disabled=true;sd.textContent='جارٍ الإرسال…';
+    var w=[{update:{name:fsDoc('feedback/'+id),fields:{code:fsStr(id),stars:{integerValue:String(val)},comment:fsStr(tx.value.trim().slice(0,400))}},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}];
+    fsPost(fsDoc('').replace(/\/$/,'')+':commit',{writes:w}).then(function(){try{localStorage.setItem(key,String(val))}catch(e){}thanks()},function(){sd.disabled=false;sd.textContent='إرسال تقييمي';lb.textContent='تعذّر الإرسال، حاولي مجدداً'})}}
 function lastBooking(){return savedList()[0]||null}
 function renderLastBanner(){
   var old=document.getElementById('lastcard');if(old)old.remove();var a=savedList();
@@ -1523,7 +1558,7 @@ $('go').onclick=function(){
     var fn=($('name').value.trim().split(/\s+/)[0])||'';$('dhello').textContent=fn?('شكراً '+fn+' 🤍'):'شكراً لكِ 🤍';
     var stp=S.pay==='sham'?[['1','نراجع وصل التحويل','خلال وقت قصير'],['2','تصلكِ رسالة تأكيد','على واتساب بتثبيت الحجز'],['3','موعدكِ محجوز','نراكِ في جولي مود']]:[['1','احضري في أيام التثبيت','وادفعي دفعة التثبيت في الصالون'],['2','يتثبّت موعدكِ','بعد دفع دفعة التثبيت'],['3','نراكِ في جولي مود','في موعدكِ المحدد']];
     var dsb=$('dsteps');dsb.innerHTML='<h4>ماذا بعد؟</h4>';stp.forEach(function(x){var r=el('div','ds');r.appendChild(el('i','',x[0]));var t=el('div');t.appendChild(el('b','',x[1]));t.appendChild(el('span','',x[2]));r.appendChild(t);dsb.appendChild(r)});
-    S.doneFlag=true;clearDraft();document.body.classList.add('fin');var tpe=$('tip');if(tpe)tpe.style.display='none';
+    S.doneFlag=true;clearDraft();document.body.classList.add('fin');initRate(r.id);var tpe=$('tip');if(tpe)tpe.style.display='none';
     var lastB={rec:r,name:$('name').value.trim(),phone:$('phone').value,pay:S.pay,at:Date.now()};putSaved(lastB)
     $('savecard').onclick=function(){saveCardImage(lastB)};$('addnew').onclick=function(){clearDraft();location.reload()};var mc=$('mycards'),sl2=savedList();if(mc){mc.style.display=sl2.length>1?'':'none';mc.textContent='بطاقات حجوزاتي المحفوظة ('+sl2.length+')';mc.onclick=function(){showCards(savedList(),0)}};var ssb=$('switchsham');if(ssb){ssb.style.display=canSwitch(lastB)?'':'none';ssb.onclick=function(){switchSheet(lastB)}};$('done-wa').onclick=function(){waSheet('مرحباً جولي مود 🤍 بخصوص حجزي رقم '+(r.id||''))};
     $('flow').style.display='none';$('bar').style.display='none';$('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'})

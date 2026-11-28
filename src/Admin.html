@@ -135,6 +135,14 @@ table.rec{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
 .sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .sum{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center}
 .sum b{display:block;font:700 18px/1.2 Cairo,sans-serif}.sum span{display:block;font-size:12.5px;color:var(--muted)}
+.fbox{margin:14px 0;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff}
+.fbox h4{margin:0 0 8px;font-size:16px}
+.fsum{display:flex;align-items:center;gap:10px;margin-bottom:8px}.fsum b{font-size:34px;color:var(--brown)}.fsum small{color:var(--muted)}
+.fstars{font-size:22px;letter-spacing:2px;background:linear-gradient(90deg,#e0a24a var(--p),#e4d8c4 var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fdist{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.fdist span:first-child{width:34px}.fdist span:last-child{width:24px;text-align:end}
+.fbar{flex:1;height:8px;background:#f0e6d3;border-radius:5px;overflow:hidden}.fbar i{display:block;height:100%;background:#e0a24a}
+.fitem{padding:10px 0;border-top:1px dashed #e6dac6}.fh{display:flex;justify-content:space-between;gap:8px}.fst{color:#e0a24a;letter-spacing:1px}
+.fc{margin:4px 0;font-size:14px;line-height:1.6}.fitem small{color:var(--muted)}
 .chips2{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px}
 .chips2 button{flex:none;font:inherit;font-size:14px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;cursor:pointer;color:var(--brown)}
 .chips2 button[aria-pressed=true]{background:var(--brown);color:#f6dfb8;border-color:var(--brown)}
@@ -468,13 +476,22 @@ function exportCsv(){
 function delSet(ids,btn){
   if(btn){btn.disabled=true;btn.textContent='جارٍ الحذف…'}
   call('adminDeleteBookings',A.token,ids).then(function(r){[].slice.call(document.querySelectorAll('.shade.det')).forEach(function(x){x.remove()});toast('تم حذف '+r.deleted+' حجز نهائياً');load(true)}).catch(function(e){if(btn){btn.disabled=false;btn.textContent='حذف نهائي'}toast(e.message)})}
+function drawFeedback(c){
+  var box=el('div','fbox');box.appendChild(el('h4','','⭐ تقييمات التجربة'));var body=el('div','fbody','جارٍ التحميل…');box.appendChild(body);c.appendChild(box);
+  call('adminFeedback',A.token).then(function(r){
+    body.innerHTML='';
+    if(!r.count){body.textContent='لا تقييمات بعد. تظهر هنا بعد أن تقيّم الزبونات تجربتهن.';return}
+    var top=el('div','fsum');var big=el('b','',r.avg.toFixed(1));top.appendChild(big);var st=el('span','fstars','★★★★★');st.style.setProperty('--p',(r.avg/5*100)+'%');top.appendChild(st);top.appendChild(el('small','',r.count+' تقييم'));body.appendChild(top);
+    for(var s=5;s>=1;s--){var row=el('div','fdist');row.appendChild(el('span','',s+' ★'));var bar=el('div','fbar');var fill=el('i');fill.style.width=(r.dist[s]/r.count*100)+'%';bar.appendChild(fill);row.appendChild(bar);row.appendChild(el('span','',String(r.dist[s])));body.appendChild(row)}
+    r.items.slice(0,30).forEach(function(i){var it=el('div','fitem');var h=el('div','fh');h.appendChild(el('b','',i.name||i.code));h.appendChild(el('span','fst',new Array(i.stars+1).join('★')+new Array(6-i.stars).join('☆')));it.appendChild(h);if(i.comment)it.appendChild(el('div','fc',i.comment));it.appendChild(el('small','',(i.service?i.service+' · ':'')+i.code));body.appendChild(it)})
+  }).catch(function(e){body.textContent='تعذّر تحميل التقييمات: '+e.message})}
 function drawRecords(c){
   var all=A.items,t=paidSums(all.filter(function(x){return x.status==='مثبّت'})),tc=paidSums(all.filter(function(x){return x.status==='ملغي'}));
   var sm=el('div','sums');
   [[all.length,'كل الحجوزات'],[all.filter(function(x){return x.status==='مثبّت'}).length,'المثبّتة'],[(t['']?fmt0(t[''])+' ل.س':'')+(t['']&&t.$?' + ':'')+(t.$?fmt0(t.$)+' $':'')||'0','مجموع المدفوع (المثبّتة)']].forEach(function(x){var d=el('div','sum');d.appendChild(el('b','',x[0]));d.appendChild(el('span','',x[1]));sm.appendChild(d)});c.appendChild(sm);
   var bar=el('div','acts');bar.style.marginTop='0';var ex=el('button','btn ok','تصدير كل البيانات (Excel / CSV)');ex.type='button';ex.onclick=exportCsv;bar.appendChild(ex);var cx=all.filter(function(x){return x.status==='ملغي'});
   if(FSA&&cx.length){var dl=el('button','btn no','حذف كل الحجوزات الملغاة ('+cx.length+') نهائياً');dl.type='button';dl.onclick=function(){if(confirm('سيتم حذف '+cx.length+' حجز ملغى نهائياً من النظام، مع بياناتها ووصولاتها.\nلا يمكن التراجع. هل صدّرتِ نسخة CSV قبل ذلك؟\n\nمتابعة الحذف؟'))delSet(cx.map(function(x){return x.id}),dl)};bar.appendChild(dl)}
-  c.appendChild(bar);
+  c.appendChild(bar);if(FSA)drawFeedback(c);
   if(tc['']||tc.$)c.appendChild(el('div','nt','مدفوع على حجوزات ملغاة: '+((tc['']?fmt0(tc[''])+' ل.س':'')+(tc['']&&tc.$?' + ':'')+(tc.$?fmt0(tc.$)+' $':''))+' (لا يدخل في المجموع، راجعيه للاسترداد إن لزم).'));
   var le=lstore('jm_last_export');c.appendChild(el('div','hint',(le?'آخر تصدير: '+le+'. ':'لم تُصدَّر نسخة بعد. ')+'احتفظي بنسخة دورية (مرة في الأسبوع على الأقل): الخطة المجانية من Firebase لا تحفظ نسخاً احتياطية تلقائية.'));
   var ch=el('div','chips2');ch.style.marginTop='10px';[['all','الكل'],['بانتظار التأكيد','بانتظار التأكيد'],['بانتظار الحضور','بالحضور'],['مثبّت','مثبّتة'],['ملغي','ملغاة']].forEach(function(f){var b=el('button','',f[1]);b.type='button';b.setAttribute('aria-pressed',RF===f[0]);b.onclick=function(){RF=f[0];draw()};ch.appendChild(b)});c.appendChild(ch);
